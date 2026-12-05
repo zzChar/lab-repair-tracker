@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-09-2026 15:10
-last_updated: 12-05-2026
+last_updated: 11-17-2026
 project: BMAD-Codex-练习-20261108
 project_key: NOKEY
 tracking_system: file-system
@@ -58,10 +58,10 @@ development_status:
 action_items:
   - id: "epic-1-retro-course-followup"
     epic: 1
-    action: "核查新报修缺少提交标识的边界（D-012 否决一刀切拒绝无标识旧入口，改为补齐跨报修人作用域与非法标识回归并明示兼容边界）"
-    owner: "陈欣源"
-    status: done
-    ref: "_bmad-output/implementation-artifacts/d011-d015-verification.md"
+    action: "为新报修缺少提交标识的请求补充服务端校验与回归"
+    owner: "后续实现者"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-11-09.md"
   - id: "epic-2-retro-course-followup"
     epic: 2
     action: "补充跟进写入的同状态旧版本、缺少 CSRF 和事件失败回滚测试"

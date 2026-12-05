@@ -84,9 +84,11 @@ D-011 至 D-015 的逐项代码与测试对应、补充验证和复跑命令见 
 
 ## 小组分工
 
+组员姓名与实际分工由小组在提交前填写。
+
 | 组员 | 姓名 | 实际负责事项及产物 |
 | --- | --- | --- |
-| 1 | 陈欣源 | 负责 D-011 至 D-015 专项核验、边界与真实 SQLite 锁故障回归补齐，以及人工决策与交付文档完善（提交 `48b0cab` / PR #3、`c924fde`、`0b20d53`）：逐项核查 D-011 至 D-015 已有实现，在[报修与权限测试](repairs/tests.py)和[工作流测试](repairs/test_workflow.py)补齐 `submission_id` 跨报修人作用域隔离与非法标识拦截、设备/位置/描述及三类操作文字等于上限与超限边界、历史长字段全文可读、冲突草稿 HTML 安全转义与恢复链接等回归；在[文件 SQLite 测试](repairs/test_file_database.py)新增 `_verify_locked_write_endpoints`，对 6 个写入口分别施加真实 `BEGIN IMMEDIATE` 写锁与 `BEGIN EXCLUSIVE` 排他锁验证 503、禁止缓存、草稿回显边界与全表快照不变，将全套自动化测试从 60 项扩充至 66 项；在[决策日志](decision-log.md)明确 D-011、D-012、D-015 的人工否决/实质修正依据，输出[验证记录](_bmad-output/implementation-artifacts/d011-d015-verification.md)与[66 项完整测试输出](_bmad-output/implementation-artifacts/d011-d015-verification/test-output.txt)，并完善[README](README.md)小组分工、AI 使用声明及[终期复盘](retrospective.md)口径同步。 |
+| 1 | 陈欣源 | 负责 D-011 至 D-015 核验，补齐防重作用域、输入边界、草稿转义与真实 SQLite 锁故障回归测试，并完善交付核查文档（[验证记录](_bmad-output/implementation-artifacts/d011-d015-verification.md)） |
 | 2 | 庄博文 | 负责需求确认与课程要求核对。选定「公共打印机卡纸」作为验收案例，指出接单后进度更新容易中断。确认第一版聚焦单实验室报修，验收失败时退回原工单并保留原负责人。核对讲义后，将故事拆分目标从 7 条调整为至少 12 条，确认以现有 PRD 作为后续设计输入。详见[决策日志 D-001 至 D-005](decision-log.md)。 |
 | 3 | 汪凌志 | 负责 D-006 至 D-010 架构落实与收尾（提交 `78111ea`）：核查并收尾五条 ADR 实现；成功提示改用绑定当前登录会话的签名 Cookie 存储（[消息存储](accounts/message_storage.py)、[消息测试](accounts/test_messages.py)）；将详情历史与最新进度读取统一至查询层（[查询层](repairs/queries.py)、[视图](repairs/views.py)）；补齐同状态旧版本、无 CSRF、事件异常回滚、角色撤销、伪造身份及提交后写锁/排他锁等 16 项回归测试（[工作流测试](repairs/test_workflow.py)、[文件 SQLite 测试](repairs/test_file_database.py)）；输出[收尾规格](_bmad-output/implementation-artifacts/spec-6-10-completion.md)并同步架构文档、[决策日志](decision-log.md)、[终期复盘](retrospective.md)及[冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml)。 |
 | 4 | 吴方博 | 负责任务拆分、端到端验收、项目复盘及演示交付：整理[功能模块与任务拆解](_bmad-output/planning-artifacts/epics.md)（3 个模块、12 项功能点、31 条验收标准）、[项目开发规范](_bmad-output/planning-artifacts/project-context.md)及[实施记录目录](_bmad-output/implementation-artifacts/)；执行普通成员/负责人双角色和「公共打印机卡纸」两条完整验收路径及越权检查，整理[正式代码评审](_bmad-output/implementation-artifacts/code-review.md)；汇总各阶段复盘（[阶段 1](_bmad-output/implementation-artifacts/epic-1-retro-2026-11-09.md)、[阶段 2](_bmad-output/implementation-artifacts/epic-2-retro-2026-11-09.md)、[阶段 3](_bmad-output/implementation-artifacts/epic-3-retro-2026-11-09.md)）、[终期复盘](retrospective.md)与[实验 A 原始证据](_bmad-output/implementation-artifacts/experiment-a/)，并完成[10 分钟演示](demo/实验室报修跟踪-终期演示.mp4)与交付物归档。 |
