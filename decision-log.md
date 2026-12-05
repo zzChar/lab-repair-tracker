@@ -122,8 +122,4 @@ D-011 至 D-015 的本轮代码核查、补充回归和复跑命令见 [D-011 �
 - **智能体原输出**　主要由工单服务捕获 SQLite 写锁，且建议所有 503 错误页统一回显用户提交的 POST 草稿。
 - **人工介入与依据**　陈欣源实质修正 503 草稿回显策略，依据 `NFR-1`（故障态一致性）、`NFR-2`（身份与权限校验前置）及 `ADR-002`（SQLite 锁异常边界）。在 `BEGIN EXCLUSIVE` 排他锁下，请求在身份解析与表单校验前即被阻塞，回显未经校验的 POST 内容存在越权与脏输入风险，因此仅在普通写锁下回显有效草稿，排他锁下返回通用 503。
 - **结果**　工单写入口在 `login_required` 外层通过 `_handle_locked_database` 捕获排他锁异常并返回通用 503，普通写锁下仍保留有效草稿回显与详情入口。
-- **事后验证**　`repairs.test_file_database.FileDatabaseConcurrencyTests.test_concurrent_outcomes_and_failed_writes` 对六个写入口分别持有普通写锁与排他锁验证，断言 HTTP 503、禁止缓存及最终工单和事件快照不变。
-
-## 待补的人工决策
-
-组员实际作出取舍后，逐条填写触发环节、AI 原建议、人工判断与依据、改动产物和事后验证。可从真实评审、现场演示或修复验证中记录。
+- **事后验证**　`repairs.test_file_database.FileDatabaseAcceptanceTests.test_concurrent_outcomes_and_failed_writes` 对六个写入口分别持有普通写锁与排他锁验证，断言 HTTP 503、禁止缓存及最终工单和事件快照不变。
