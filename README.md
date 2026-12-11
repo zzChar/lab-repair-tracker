@@ -2,6 +2,57 @@
 
 单实验室公共设备报修项目。成员提交报修，负责人接单、记录进度并提交验收，报修人试打后确认关闭或退回。
 
+## 与 BMAD 智能体的交互过程
+
+以下从组员庄博文的操作角度记录关键输入、人工判断和产出。
+
+| 阶段 | 我怎样与智能体交互 | 产出与核查 |
+| --- | --- | --- |
+| 确认需求 | 我用 `bmad-product-brief` 梳理模拟的「公共打印机卡纸」案例，指出接单后容易断档。我确认试打失败时须填写原因、退回原工单并由原负责人继续处理。组员确认范围与两条验收路径后，我再请 `bmad-prd` 整理需求。 | 产品简报与 PRD。原始对话和人工判断见[过程证据](_bmad-output/implementation-artifacts/process-evidence.md)与[决策日志](decision-log.md)。 |
+| 设计与拆分 | 智能体早期给出 7 条故事。我对照讲义后要求至少 3 个史诗、12 条故事，并要求验收标准能转成测试断言。随后让 BMAD 根据 PRD 和架构拆分故事、补充项目规约，再用 `bmad-sprint-planning` 做实施就绪检查。 | 5 条架构决策、3 个史诗、12 条故事、31 条验收标准，以及[冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml)。 |
+| 实施与评审 | 我从登录和报修开始，用 `bmad-build` 按故事推进。12 条故事进入待评审后，我要求用 `bmad-code-review` 核查、修复并复测，再更新为完成。 | [正式代码评审](_bmad-output/implementation-artifacts/code-review.md)记录两条验收路径，包含直接关闭，以及退回原单、再次提交验收后关闭。测试同时覆盖并发验收和权限隔离。 |
+| 实验与复盘 | 我委托 Codex 自动复跑实验 A。X 组使用完整 BMAD 产物实现追加进度，Y 组根据口述需求实现填写结果并提交验收。两组使用同一代码基线，按共同标准评审。 | [终期复盘](retrospective.md#2026-12-01-实验-a-自动复跑)与[复跑证据](_bmad-output/implementation-artifacts/experiment-a/rerun-2026-12-01/)，包含操作方式、补丁、检查结果和实验限制。 |
+
+## 最终项目文件结构
+
+以下按仓库目录层级列出主要文件。同类迁移、模板和故事卡合并展示。
+
+```text
+lab-repair-tracker/
+├── README.md                          项目说明、运行步骤与课程交付索引
+├── manage.py                          Django 管理入口
+├── pyproject.toml / uv.lock            依赖声明与版本锁定
+├── lab_repair/                         Django 项目配置与服务入口
+│   ├── settings.py                    应用、SQLite 与中间件配置
+│   ├── urls.py                        页面与业务操作路由
+│   └── asgi.py / wsgi.py              服务入口
+├── accounts/                           登录、角色与演示账号
+│   ├── roles.py / views.py             角色校验与账号页面
+│   ├── message_storage.py             登录会话隔离的操作提示
+│   └── management/commands/
+│       └── seed_demo_accounts.py      初始化演示账号
+├── repairs/                            报修主业务
+│   ├── models.py / forms.py            工单、事件和表单校验
+│   ├── services.py / queries.py        工单写入、状态流转和查询
+│   ├── views.py / guards.py            请求处理与数据库锁保护
+│   ├── migrations/ / templates/        数据迁移与页面模板
+│   └── tests.py / test_workflow.py / test_file_database.py
+│                                       功能、流程与文件 SQLite 测试
+├── .agents/skills/ / _bmad/            BMAD 技能、配置与脚本
+├── _bmad-output/
+│   ├── planning-artifacts/             简报、PRD、架构、史诗与开发规约
+│   └── implementation-artifacts/
+│       ├── spec-*.md                   故事规格与收尾记录
+│       ├── sprint-status.yaml          冲刺状态
+│       ├── code-review.md              正式评审
+│       ├── process-evidence.md         人工决策与状态流转记录
+│       ├── session-evidence/           补充决策凭据
+│       └── experiment-a/               实验输入、首轮补丁和检查输出
+├── decision-log.md                     人机决策日志
+├── retrospective.md                    终期复盘
+└── demo/                               十分钟终期演示
+```
+
 ## 本地启动
 
 准备 Python 3.12 和 `uv`，在包含 `manage.py` 的练习目录中运行：
@@ -98,7 +149,7 @@ D-011 至 D-019 的逐项代码与测试对应、边界修复和复跑命令见 
 | 组员 | 姓名 | 实际负责事项及产物 |
 | --- | --- | --- |
 | 1 | 陈欣源 | 负责 D-011 至 D-015 边界核验与回归补齐（2026-11-17 提交 `48b0cab` / PR #3、2026-12-05 `746a598`）及 D-016 至 D-019 终期边界缺陷修复与人工裁决（2026-12-11）：① 复跑核验 D-011 签名 Cookie 与 D-013~D-015 既有边界，新增 6 项回归及 `_verify_locked_write_endpoints`（60 → 66 项），并就 D-012 否决史诗 1 复盘一刀切拒绝无 `submission_id` 旧入口的建议，关闭 `epic-1-retro-course-followup`；② 2026-12-11 针对 4 项真实边界缺陷亲自否决 AI 草率建议并落地代码与回归（66 → **70 项**）：在 `repairs/services.py` 新增 `ensure_ticket_action_allowed` 前置对象鉴权，消除无权非法 POST 返回 400 泄漏（D-016）；抽离 `repairs/guards.py::handle_locked_database` 并保护 4 个读入口在 `BEGIN EXCLUSIVE` 下返回无缓存 503 且不吞非锁异常（D-017）；在 `submit.html` 409 冲突页保留旧 `submission_id` 并提供显式新表单恢复链接（D-018）；在 `update_ticket` 400 超限场景实现 4000 字符受控转义草稿截断回显（D-019）。产物见[锁守卫](repairs/guards.py)、[服务层](repairs/services.py)、[视图](repairs/views.py)、[验证记录](_bmad-output/implementation-artifacts/d011-d015-verification.md)、[2026-12-11 决策摘录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-d016-d019-chen-xinyuan.md)与[70 项完整测试输出](_bmad-output/implementation-artifacts/d011-d015-verification/test-output.txt)。 |
-| 2 | 庄博文 | 负责需求确认、课程要求核对和交付协调。选定「公共打印机卡纸」作为验收案例，明确接单后进度更新容易中断。确认第一版聚焦单实验室报修，验收失败时退回原工单并保留原负责人。核对讲义后，将故事拆分目标从 7 条调整为至少 12 条，并确认以现有 PRD 作为后续设计输入。要求 12 条故事完成正式代码评审、修复及复测后再更新冲刺状态。委托 Codex 复跑实验 A，发起对历史对话和冲刺记录的核查与归档，并按新增作业要求委托 Codex 整理 [Word 版 README](README.docx)，说明 BMAD 交互过程和项目文件结构。提交前负责确认实验 A 的操作口径、汇总小组核对结果并提交仓库链接。详见[决策日志 D-001 至 D-005](decision-log.md)、[过程证据](_bmad-output/implementation-artifacts/process-evidence.md)和[实验 A 复盘](retrospective.md#2026-12-01-实验-a-自动复跑)。 |
+| 2 | 庄博文 | 负责需求确认、课程要求核对和交付协调。选定「公共打印机卡纸」作为验收案例，明确接单后进度更新容易中断。确认第一版聚焦单实验室报修，验收失败时退回原工单并保留原负责人。核对讲义后，将故事拆分目标从 7 条调整为至少 12 条，并确认以现有 PRD 作为后续设计输入。要求 12 条故事完成正式代码评审、修复及复测后再更新冲刺状态。委托 Codex 复跑实验 A，发起对历史对话和冲刺记录的核查与归档，并委托 Codex 整理本页的 BMAD 交互过程和项目文件结构。提交前负责确认实验 A 的操作口径、汇总小组核对结果并提交仓库链接。详见[决策日志 D-001 至 D-005](decision-log.md)、[过程证据](_bmad-output/implementation-artifacts/process-evidence.md)和[实验 A 复盘](retrospective.md#2026-12-01-实验-a-自动复跑)。 |
 | 3 | 汪凌志 | 负责 D-006 至 D-010 架构落实与收尾（提交 `78111ea`）：核查并收尾五条 ADR 实现；成功提示改用绑定当前登录会话的签名 Cookie 存储（[消息存储](accounts/message_storage.py)、[消息测试](accounts/test_messages.py)）；将详情历史与最新进度读取统一至查询层（[查询层](repairs/queries.py)、[视图](repairs/views.py)）；补齐同状态旧版本、无 CSRF、事件异常回滚、角色撤销、伪造身份及提交后写锁/排他锁等 16 项回归测试（[工作流测试](repairs/test_workflow.py)、[文件 SQLite 测试](repairs/test_file_database.py)）；输出[收尾规格](_bmad-output/implementation-artifacts/spec-6-10-completion.md)并同步架构文档、[决策日志](decision-log.md)、[终期复盘](retrospective.md)及[冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml)。 |
 | 4 | 吴方博 | 负责任务拆分、端到端验收、项目复盘及演示交付：整理[功能模块与任务拆解](_bmad-output/planning-artifacts/epics.md)（3 个模块、12 项功能点、31 条验收标准）、[项目开发规范](_bmad-output/planning-artifacts/project-context.md)及[实施记录目录](_bmad-output/implementation-artifacts/)；执行普通成员/负责人双角色和「公共打印机卡纸」两条完整验收路径及越权检查，整理[正式代码评审](_bmad-output/implementation-artifacts/code-review.md)；汇总各阶段复盘（[阶段 1](_bmad-output/implementation-artifacts/epic-1-retro-2026-11-09.md)、[阶段 2](_bmad-output/implementation-artifacts/epic-2-retro-2026-11-09.md)、[阶段 3](_bmad-output/implementation-artifacts/epic-3-retro-2026-11-09.md)）、[终期复盘](retrospective.md)与[实验 A 原始证据](_bmad-output/implementation-artifacts/experiment-a/)，并完成[10 分钟演示](demo/实验室报修跟踪-终期演示.mp4)与交付物归档。 |
 
