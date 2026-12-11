@@ -11,7 +11,7 @@ inputDocuments:
 
 ## 概览
 
-本稿按现有 PRD 和架构草稿拆分，沿用单机 Web 假设。工单模型和写入服务由三个史诗共用。每个史诗对应可单独演示的交付点，依次为报修可查询、处理进展可见、试打验收可闭环。 [PRD](prds/prd-BMAD-Codex-练习-20261108-2026-11-09/prd.md) · [架构方案与 ADR](architecture/architecture-BMAD-Codex-练习-20261108-2026-11-09/architecture.md) · [架构约束](architecture/architecture-BMAD-Codex-练习-20261108-2026-11-09/ARCHITECTURE-SPINE.md)
+本稿按已确认的 PRD 和架构方案拆分，沿用单机 Web 假设。工单模型和写入服务由三个史诗共用。每个史诗对应可单独演示的交付点，依次为报修可查询、处理进展可见、试打验收可闭环。 [PRD](prds/prd-BMAD-Codex-练习-20261108-2026-11-09/prd.md) · [架构方案与 ADR](architecture/architecture-BMAD-Codex-练习-20261108-2026-11-09/architecture.md) · [架构约束](architecture/architecture-BMAD-Codex-练习-20261108-2026-11-09/ARCHITECTURE-SPINE.md)
 
 ## 需求清单
 

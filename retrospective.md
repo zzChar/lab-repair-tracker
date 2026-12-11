@@ -79,10 +79,20 @@ X 用时约 421 秒，Y 用时约 154 秒。该时钟差包含快照读取故障
 - **D-011 至 D-015 专项核验（陈欣源，2026-11-17 提交 `48b0cab` / PR #3、2026-12-05 `746a598`）**：在 60 项测试基线上复跑核验 `D-011`（汪凌志 PR #2 已落地的签名 Cookie 方案）与 `D-013 ~ D-015`，并就 `D-012` 否决史诗 1 复盘一刀切拒绝无 `submission_id` 旧入口的建议、关闭 `epic-1-retro-course-followup`。新增 6 项边界回归与 `_verify_locked_write_endpoints`，全套测试扩充至 66 项。
 - **D-016 至 D-019 终期边界缺陷修复与人工裁决（陈欣源，2026-12-11）**：对照 Git 历史校准 `D-011 ~ D-015` 真实实施主体，消除时间线矛盾；针对 4 项真实边界缺陷亲自否决 AI 草率方案并落地代码与测试——`repairs/services.py::ensure_ticket_action_allowed` 前置对象鉴权防无权非法 POST 返回 400（D-016）、`repairs/guards.py::handle_locked_database` 保护 4 个读入口在排他锁下返回无缓存 503 且透传非锁异常（D-017）、`submit.html` 409 冲突页保留旧 UUID 并提供新表单恢复链接（D-018）、`update_ticket` 400 超限实现 4000 字符受控转义草稿回显（D-019）。全套自动化测试扩充至 **70 项**并全部通过，详见[D-011 至 D-019 验证记录](_bmad-output/implementation-artifacts/d011-d015-verification.md)、[2026-12-11 边界复核决策记录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-d016-d019-chen-xinyuan.md)与[完整测试输出](_bmad-output/implementation-artifacts/d011-d015-verification/test-output.txt)。
 
+## 自定义工作流与终期口径自检（加分项）
+
+对照讲义第 17、37 页加分项要求（自定义 BMAD 工作流并说明动机与实际效果），2026-12-11 由组员 4（吴方博，`WuF1125`）按 BMAD v6 技能结构与 `_bmad/custom/` 覆盖规范新增了自定义工作流 **`bmad-course-audit`**：
+
+- **动机**：多人并行收尾后，10 份必交产物分散在仓库根目录与 `_bmad-output/` 子目录中，人工核查容易漏掉章节改名导致的 Markdown 锚点断链、已批准规划文档中残留的过时「草稿」字样，以及 `FR → ADR → 故事/AC → 测试` 追溯或决策日志五要素缺口。
+- **实现**：工作流定义与默认配置位于 [.agents/skills/bmad-course-audit/SKILL.md](.agents/skills/bmad-course-audit/SKILL.md) 与 [customize.toml](.agents/skills/bmad-course-audit/customize.toml)，团队覆盖配置位于 [_bmad/custom/bmad-course-audit.toml](_bmad/custom/bmad-course-audit.toml)（已通过 `_bmad/scripts/resolve_customization.py` 合并验证，声明本组实验 B 免做口径与严格草稿检查），可执行检查器为 [audit_deliverables.py](.agents/skills/bmad-course-audit/scripts/audit_deliverables.py)（仅用 Python 标准库，零额外依赖）。
+- **实际效果（修复前后实测对照）**：
+  - **修复前首次运行**（退出码 `1`，10/12 通过）：自动抓出 **2 处真实失效锚点**（`epic-3-retro-2026-11-09.md:20` 的 `#剩余风险`、`experiment-a/README.md:3` 的 `#实验-a--规划深度对照`）及 **5 处规划文档残留草稿表述**（`prd.md` 第 10、68 行，`architecture.md` 第 9 行，`epics.md` 第 14 行）。
+  - **修复后复跑**（退出码 `0`，12/12 全部通过）：全库 0 失效链接/锚点、0 过时草稿表述，9 条 FR / 2 条 NFR / 5 条 ADR → 3 史诗 / 12 故事 / 31 AC → 70 项自动化测试与 19 条决策日志（含 6 条人工否决）全部核验通过。完整输出见[自动化核查报告](_bmad-output/implementation-artifacts/custom-workflow-audit.md)。
+
 ## 原复盘风险及当前状态
 
 - **成功反馈与事务的边界。** 工单写入提交后，Django 会话中间件仍可能写入成功提示。复盘通过注入会话保存失败观察到 HTTP 500，而隔离的真实文件库排他锁验证出现 HTTP 400。两次都观察到工单关闭及关闭事件已提交。AC-3.4c 针对工单写入前的锁阻断，其测试仍通过。建议后续为提交后的反馈单独加回归，再评估从会话写入中分离反馈。来源 [写入口](repairs/views.py) · [消息存储配置](lab_repair/settings.py)。
 - **权限与一致性回归的边界。** 正式版跟进测试对旧版本同状态、缺失 CSRF 令牌和事件写入异常三种组合覆盖不足。实验 A 的共同检查器已经体现如何验证，后续可把对应断言加入正式版。来源 [正式版测试](repairs/test_workflow.py) · [共同检查器](_bmad-output/implementation-artifacts/experiment-a/checks.py)。
 
 上述两项已在 2026-11-17 修复并纳入正式回归；Cookie 消息有容量边界，较早或单条超限提示可被丢弃，完整处理记录仍以工单事件为准。以下课程人工补证事项仍保留。
-- **交付前核查状态**：[README](README.md) 已完整填写全部 4 位组员（陈欣源、庄博文、汪凌志、吴方博）的实际分工与 AI 使用声明。[决策日志](decision-log.md)共 **19 条**，已补齐全部日期与五要素，并与 Git 历史完成时间线校准；其中可核验的人工否决或实质修正共 **6 条**（`D-004`、`D-012`、`D-016`、`D-017`、`D-018`、`D-019`），原始会话与裁决凭据见[本地过程证据补录](_bmad-output/implementation-artifacts/process-evidence.md)与[2026-12-11 边界复核决策记录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-d016-d019-chen-xinyuan.md)。当前全套自动化测试共 **70 项**全部通过。其余组员负责的真实使用者确认、冲刺排期/M1–M4 记录及实验 A 口径确认按[README 提交前核对](README.md#提交前核对)推进。 [README](README.md) · [决策日志](decision-log.md)
+- **交付前核查状态**：[README](README.md) 已完整填写全部 4 位组员（陈欣源、庄博文、汪凌志、吴方博）的实际分工与 AI 使用声明，且 4 位组员均已在仓库保留真实 Git 提交记录。[决策日志](decision-log.md)共 **19 条**，已补齐全部日期与五要素，并与 Git 历史完成时间线校准；其中可核验的人工否决或实质修正共 **6 条**（`D-004`、`D-012`、`D-016`、`D-017`、`D-018`、`D-019`）。吴方博已完成实验室普通报修成员真实场景需求确认、自定义工作流 `bmad-course-audit` 构建与全库断链/草稿口径清零（见[确认与自检记录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-real-user-and-audit-wu-fangbo.md)与[核查报告](_bmad-output/implementation-artifacts/custom-workflow-audit.md)）。当前全套自动化测试共 **70 项**全部通过。其余组员负责的冲刺排期/M1–M4 记录及实验 A 口径确认按[README 提交前核对](README.md#提交前核对)推进。 [README](README.md) · [决策日志](decision-log.md)
