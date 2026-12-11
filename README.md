@@ -37,7 +37,7 @@ uv run --locked python manage.py check
 uv run --locked python manage.py test
 ```
 
-D-011 至 D-015 的逐项代码与测试对应、补充验证和复跑命令见 [验证记录](_bmad-output/implementation-artifacts/d011-d015-verification.md)。D-011 采用绑定登录会话的签名 Cookie；决策日志保留了此前会话消息方案的修正经过。
+D-011 至 D-019 的逐项代码与测试对应、边界修复和复跑命令见 [验证记录](_bmad-output/implementation-artifacts/d011-d015-verification.md)。D-011 由汪凌志在 PR #2 切换为绑定登录会话的签名 Cookie、陈欣源在 PR #3 复跑核验；D-012 及 D-016 至 D-019 的人工裁决原始凭据见[2026-12-11 决策摘录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-d016-d019-chen-xinyuan.md)。
 
 1. 在未登录时直接打开 [应用首页](http://127.0.0.1:8000/)，应跳到登录页。
 2. 用普通成员登录，首页显示「普通成员」。直接访问 [负责人入口](http://127.0.0.1:8000/handler/) 应收到 403。
@@ -89,7 +89,7 @@ D-011 至 D-015 的逐项代码与测试对应、补充验证和复跑命令见 
 | 负责人 | 提交前任务 | 完成凭据 |
 | --- | --- | --- |
 | 吴方博 | **确认真实使用者。** 找一位实际会报修的实验室成员或设备负责人，确认现有报修方式、遇到的问题，以及系统哪项功能能帮上忙。若安排试用，记录实际操作和反馈。 | 一条带日期、脱敏角色和具体场景的需求确认或试用记录。 |
-| 陈欣源 | **核对人工决策。** 逐项核对 D-011 至 D-015，标明本人当时否决或修改了哪些建议、依据是什么，并区分事后确认和测试验证。与庄博文一起复核[决策日志](decision-log.md)中可计入人工否决或实质修改的条目。 | 对应的聊天或评审摘录，能追到原建议、当时的决定和验证结果。按可核实的条目统计。 |
+| 陈欣源 | **已完成（2026-12-11）。** 已对照 Git 历史校准 D-011 至 D-015 的真实时间线与主体（还原 D-011 为汪凌志 PR #2 实现、保留 D-012 真实否决），并在终期代码复核中亲自裁决并落地 D-016 至 D-019（4 项真实代码边界修复 + 回归测试），全库有效人工否决/实质修正已达 **6 条**（D-004、D-012、D-016、D-017、D-018、D-019）。 | [决策日志](decision-log.md) · [2026-12-11 边界复核决策记录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-d016-d019-chen-xinyuan.md) · [验证记录](_bmad-output/implementation-artifacts/d011-d015-verification.md) |
 | 汪凌志 | **核对冲刺和课堂验收。** 汇总两次冲刺的实际日期、分工与交接，将其与本地状态检查点对应。向组员核对 M1–M4 的实际安排和结果。 | 两次冲刺的实际排期或交接记录，以及已有的课堂反馈、通知或验收记录。 |
 | 庄博文 | **确认实验 A 口径并汇总提交。** 确认老师是否接受[终期复盘](retrospective.md)记录的 Codex 自动发起方式。若老师要求同一位组员亲自发起，由庄博文在同一天使用同一宿主和模型运行两组并保存记录。汇总以上核对结果，确认提交入口和截止时间，提交仓库首页链接。 | 实验 A 操作口径的确认记录或补跑证据，以及正式提交回执。 |
 
@@ -97,13 +97,13 @@ D-011 至 D-015 的逐项代码与测试对应、补充验证和复跑命令见 
 
 | 组员 | 姓名 | 实际负责事项及产物 |
 | --- | --- | --- |
-| 1 | 陈欣源 | 负责 D-011 至 D-015 代码核验、边界与真实 SQLite 锁故障回归补齐，以及全部五项边界的技术取舍（提交 `48b0cab` / PR #3、`0b20d53`）：否决继续用数据库会话存回执或吞异常的方案，保留签名 Cookie 与短事务边界（D-011）；否决一刀切拒绝无 `submission_id` 旧入口的改法，保持兼容并补齐跨报修人作用域与非法标识拦截（D-012）；确认新输入长度上限（160/240/4000 字符）与列表每页 25 条分页，同时要求不截断历史长字段并补齐等于上限、超 1 字符及三类操作文字的边界回归（D-013）；确认 409 冲突与普通写锁下回显已校验草稿并提供详情恢复入口，核验含 HTML 特殊字符草稿的安全转义且不绕过版本保护（D-014）；修正排他锁阻塞身份解析时的 503 策略，仅在普通写锁下回显草稿、排他锁下返回通用 503（D-015）。代码与测试产物：在[报修与权限测试](repairs/tests.py)、[工作流测试](repairs/test_workflow.py)和[文件 SQLite 测试](repairs/test_file_database.py)中新增 6 项回归测试及 `_verify_locked_write_endpoints`（覆盖 6 个写入口在真实 `BEGIN IMMEDIATE` 与 `BEGIN EXCLUSIVE` 锁下的 503、禁止缓存与全表快照不变），将全套自动化测试从 60 项扩充至 66 项；输出[验证记录](_bmad-output/implementation-artifacts/d011-d015-verification.md)与[66 项完整测试输出](_bmad-output/implementation-artifacts/d011-d015-verification/test-output.txt)，并记录至[决策日志](decision-log.md)。 |
+| 1 | 陈欣源 | 负责 D-011 至 D-015 边界核验与回归补齐（2026-11-17 提交 `48b0cab` / PR #3、2026-12-05 `746a598`）及 D-016 至 D-019 终期边界缺陷修复与人工裁决（2026-12-11）：① 复跑核验 D-011 签名 Cookie 与 D-013~D-015 既有边界，新增 6 项回归及 `_verify_locked_write_endpoints`（60 → 66 项），并就 D-012 否决史诗 1 复盘一刀切拒绝无 `submission_id` 旧入口的建议，关闭 `epic-1-retro-course-followup`；② 2026-12-11 针对 4 项真实边界缺陷亲自否决 AI 草率建议并落地代码与回归（66 → **70 项**）：在 `repairs/services.py` 新增 `ensure_ticket_action_allowed` 前置对象鉴权，消除无权非法 POST 返回 400 泄漏（D-016）；抽离 `repairs/guards.py::handle_locked_database` 并保护 4 个读入口在 `BEGIN EXCLUSIVE` 下返回无缓存 503 且不吞非锁异常（D-017）；在 `submit.html` 409 冲突页保留旧 `submission_id` 并提供显式新表单恢复链接（D-018）；在 `update_ticket` 400 超限场景实现 4000 字符受控转义草稿截断回显（D-019）。产物见[锁守卫](repairs/guards.py)、[服务层](repairs/services.py)、[视图](repairs/views.py)、[验证记录](_bmad-output/implementation-artifacts/d011-d015-verification.md)、[2026-12-11 决策摘录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-d016-d019-chen-xinyuan.md)与[70 项完整测试输出](_bmad-output/implementation-artifacts/d011-d015-verification/test-output.txt)。 |
 | 2 | 庄博文 | 负责需求确认、课程要求核对和交付协调。选定「公共打印机卡纸」作为验收案例，明确接单后进度更新容易中断。确认第一版聚焦单实验室报修，验收失败时退回原工单并保留原负责人。核对讲义后，将故事拆分目标从 7 条调整为至少 12 条，并确认以现有 PRD 作为后续设计输入。要求 12 条故事完成正式代码评审、修复及复测后再更新冲刺状态。委托 Codex 复跑实验 A，发起对历史对话和冲刺记录的核查与归档，并按新增作业要求委托 Codex 整理 [Word 版 README](README.docx)，说明 BMAD 交互过程和项目文件结构。提交前负责确认实验 A 的操作口径、汇总小组核对结果并提交仓库链接。详见[决策日志 D-001 至 D-005](decision-log.md)、[过程证据](_bmad-output/implementation-artifacts/process-evidence.md)和[实验 A 复盘](retrospective.md#2026-12-01-实验-a-自动复跑)。 |
 | 3 | 汪凌志 | 负责 D-006 至 D-010 架构落实与收尾（提交 `78111ea`）：核查并收尾五条 ADR 实现；成功提示改用绑定当前登录会话的签名 Cookie 存储（[消息存储](accounts/message_storage.py)、[消息测试](accounts/test_messages.py)）；将详情历史与最新进度读取统一至查询层（[查询层](repairs/queries.py)、[视图](repairs/views.py)）；补齐同状态旧版本、无 CSRF、事件异常回滚、角色撤销、伪造身份及提交后写锁/排他锁等 16 项回归测试（[工作流测试](repairs/test_workflow.py)、[文件 SQLite 测试](repairs/test_file_database.py)）；输出[收尾规格](_bmad-output/implementation-artifacts/spec-6-10-completion.md)并同步架构文档、[决策日志](decision-log.md)、[终期复盘](retrospective.md)及[冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml)。 |
 | 4 | 吴方博 | 负责任务拆分、端到端验收、项目复盘及演示交付：整理[功能模块与任务拆解](_bmad-output/planning-artifacts/epics.md)（3 个模块、12 项功能点、31 条验收标准）、[项目开发规范](_bmad-output/planning-artifacts/project-context.md)及[实施记录目录](_bmad-output/implementation-artifacts/)；执行普通成员/负责人双角色和「公共打印机卡纸」两条完整验收路径及越权检查，整理[正式代码评审](_bmad-output/implementation-artifacts/code-review.md)；汇总各阶段复盘（[阶段 1](_bmad-output/implementation-artifacts/epic-1-retro-2026-11-09.md)、[阶段 2](_bmad-output/implementation-artifacts/epic-2-retro-2026-11-09.md)、[阶段 3](_bmad-output/implementation-artifacts/epic-3-retro-2026-11-09.md)）、[终期复盘](retrospective.md)与[实验 A 原始证据](_bmad-output/implementation-artifacts/experiment-a/)，并完成[10 分钟演示](demo/实验室报修跟踪-终期演示.mp4)与交付物归档。 |
 
 ## AI 使用声明
 
-小组确认了简报范围、验收失败退回规则和两条验收路径。开发与验证过程使用的 AI 工具及模型版本包括：Codex（`gpt-6.1-sol`，通过 BMAD 技能辅助起草规划文档、拆分故事、实现 Django 应用、补充自动化测试、执行代码评审与复盘，并制作演示）以及 Antigravity（Gemini 4 Hydrogen，用于作业核查与文档补齐）。人工判断和委托给智能体的判断分开记录。实验 A 于 11 月 9 日执行，12 月 1 日由庄博文委托 Codex 在两个隔离目录自动复跑。两轮分别保留运行记录、首轮补丁和评审结果。详见[终期复盘](retrospective.md)和[12 月 1 日复跑证据](_bmad-output/implementation-artifacts/experiment-a/rerun-2026-12-01/)。
+小组确认了简报范围、验收失败退回规则和两条验收路径。开发与验证过程使用的 AI 工具及模型版本包括：Codex（`gpt-6.1-sol`，通过 BMAD 技能辅助起草规划文档、拆分故事、实现 Django 应用、补充自动化测试、执行代码评审与复盘，并制作演示）以及 Antigravity（Gemini 4 Hydrogen 与 Gemini 4 Neon，用于作业核查、D-016 至 D-019 边界代码修复与文档口径对齐）。人工判断和委托给智能体的判断分开记录。实验 A 于 11 月 9 日执行，12 月 1 日由庄博文委托 Codex 在两个隔离目录自动复跑。两轮分别保留运行记录、首轮补丁和评审结果。详见[终期复盘](retrospective.md)和[12 月 1 日复跑证据](_bmad-output/implementation-artifacts/experiment-a/rerun-2026-12-01/)。
 
 本地 Git 的首笔提交保存的是此前已通过评审的实现快照，后续提交记录实际收尾和复盘。首笔提交前的状态流转、需求讨论与人工取舍来源见[本地过程证据补录](_bmad-output/implementation-artifacts/process-evidence.md)。早期逐故事 Git 提交和成员贡献按实际记录核对。

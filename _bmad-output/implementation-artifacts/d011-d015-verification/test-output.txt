@@ -1,5 +1,5 @@
 Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
-Found 66 test(s).
+Found 70 test(s).
 Operations to perform:
   Synchronize unmigrated apps: accounts, messages, staticfiles
   Apply all migrations: auth, contenttypes, repairs, sessions
@@ -50,12 +50,14 @@ test_conflict_draft_is_escaped_and_has_recovery_link (repairs.test_workflow.Repa
 test_detail_does_not_mix_new_event_with_an_old_ticket_version (repairs.test_workflow.RepairWorkflowTests.test_detail_does_not_mix_new_event_with_an_old_ticket_version) ... ok
 test_handling_and_return_event_failures_roll_back_all_fields (repairs.test_workflow.RepairWorkflowTests.test_handling_and_return_event_failures_roll_back_all_fields) ... ok
 test_note_length_boundary_for_progress_result_and_return (repairs.test_workflow.RepairWorkflowTests.test_note_length_boundary_for_progress_result_and_return) ... ok
+test_over_limit_note_returns_400_with_bounded_escaped_draft (repairs.test_workflow.RepairWorkflowTests.test_over_limit_note_returns_400_with_bounded_escaped_draft) ... ok
 test_progress_history_and_successful_acceptance (repairs.test_workflow.RepairWorkflowTests.test_progress_history_and_successful_acceptance) ... ok
 test_progress_permission_and_blank_result_keep_ticket_unchanged (repairs.test_workflow.RepairWorkflowTests.test_progress_permission_and_blank_result_keep_ticket_unchanged) ... ok
 test_removed_handler_role_is_checked_again_for_existing_session (repairs.test_workflow.RepairWorkflowTests.test_removed_handler_role_is_checked_again_for_existing_session) ... ok
 test_rendered_forms_submit_all_four_actions_with_csrf (repairs.test_workflow.RepairWorkflowTests.test_rendered_forms_submit_all_four_actions_with_csrf) ... ok
 test_return_retry_and_old_version_rejection (repairs.test_workflow.RepairWorkflowTests.test_return_retry_and_old_version_rejection) ... ok
 test_stale_handling_version_is_rejected_while_status_is_unchanged (repairs.test_workflow.RepairWorkflowTests.test_stale_handling_version_is_rejected_while_status_is_unchanged) ... ok
+test_unauthorized_invalid_action_post_returns_403_without_draft_or_detail_link (repairs.test_workflow.RepairWorkflowTests.test_unauthorized_invalid_action_post_returns_403_without_draft_or_detail_link) ... ok
 test_workflow_actions_reject_missing_csrf_without_writes (repairs.test_workflow.RepairWorkflowTests.test_workflow_actions_reject_missing_csrf_without_writes) ... ok
 test_claim_event_failure_rolls_back_update (repairs.tests.ClaimTicketTests.test_claim_event_failure_rolls_back_update) ... ok
 test_claim_updates_ticket_event_queues_and_reporter_detail (repairs.tests.ClaimTicketTests.test_claim_updates_ticket_event_queues_and_reporter_detail) ... ok
@@ -70,6 +72,7 @@ test_pending_queue_paginates_and_bounds_preview_of_legacy_names (repairs.tests.H
 test_reporter_keeps_detail_access_after_another_user_is_assigned (repairs.tests.HandlerQueueTests.test_reporter_keeps_detail_access_after_another_user_is_assigned) ... ok
 test_anonymous_request_redirects_to_login (repairs.tests.MyTicketsTests.test_anonymous_request_redirects_to_login) ... ok
 test_empty_list_does_not_show_other_members_tickets (repairs.tests.MyTicketsTests.test_empty_list_does_not_show_other_members_tickets) ... ok
+test_non_lock_operational_error_on_read_endpoint_is_not_swallowed (repairs.tests.MyTicketsTests.test_non_lock_operational_error_on_read_endpoint_is_not_swallowed) ... ok
 test_pending_ticket_displays_status_and_local_update_time (repairs.tests.MyTicketsTests.test_pending_ticket_displays_status_and_local_update_time) ... ok
 test_saved_assignee_is_displayed_without_granting_ownership (repairs.tests.MyTicketsTests.test_saved_assignee_is_displayed_without_granting_ownership) ... ok
 test_sorts_by_update_time_then_ticket_id (repairs.tests.MyTicketsTests.test_sorts_by_update_time_then_ticket_id) ... ok
@@ -84,6 +87,7 @@ test_post_requires_csrf_token (repairs.tests.SubmitRepairTests.test_post_require
 test_report_fields_at_limits_are_saved_in_full (repairs.tests.SubmitRepairTests.test_report_fields_at_limits_are_saved_in_full) ... ok
 test_report_fields_over_limit_are_rejected_without_writes (repairs.tests.SubmitRepairTests.test_report_fields_over_limit_are_rejected_without_writes) ... ok
 test_same_form_retry_creates_only_one_ticket_and_event (repairs.tests.SubmitRepairTests.test_same_form_retry_creates_only_one_ticket_and_event) ... ok
+test_submission_conflict_keeps_token_and_offers_fresh_form_link (repairs.tests.SubmitRepairTests.test_submission_conflict_keeps_token_and_offers_fresh_form_link) ... ok
 test_submission_id_is_scoped_to_reporter (repairs.tests.SubmitRepairTests.test_submission_id_is_scoped_to_reporter) ... ok
 test_success_creates_one_ticket_and_event_using_session_identity (repairs.tests.SubmitRepairTests.test_success_creates_one_ticket_and_event_using_session_identity) ... ok
 test_unread_submission_receipt_is_cleared_when_switching_account (repairs.tests.SubmitRepairTests.test_unread_submission_receipt_is_cleared_when_switching_account) ... ok
@@ -97,7 +101,7 @@ test_reporter_can_open_link_and_view_saved_fields (repairs.tests.TicketDetailTes
 test_concurrent_outcomes_and_failed_writes (repairs.test_file_database.FileDatabaseAcceptanceTests.test_concurrent_outcomes_and_failed_writes) ... ok
 
 ----------------------------------------------------------------------
-Ran 66 tests in 14.121s
+Ran 70 tests in 16.594s
 
 OK
 Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

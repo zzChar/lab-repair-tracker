@@ -18,7 +18,7 @@
 | D-004 修正故事数量 | 简报转 PRD 前的讲义核对，事件 142、154，06:14:35、06:15:53。随后在 `bmad-create-epics-and-stories` 请求中落定，事件 386，06:44:17 | 庄博文质疑早先的 7 条故事是否满足讲义并提供讲义。核对后明确要求「至少 3 个史诗、12 条故事」，拆分结果可在史诗文档核对。 |
 | D-005 确认后续设计输入 | PRD 草稿完成后的推进讨论，事件 288，06:34:20 | 智能体建议先组织组内 PRD 评审。庄博文当时决定跳过这一步、沿用已有需求继续。原始记录支持这项流程取舍，PRD 内容的实质修改及课堂 M1 结果仍需另有证据。 |
 
-D-011 至 D-015 的代码、测试和文档可追溯到 [PR #2](https://github.com/zzChar/lab-repair-tracker/pull/2)、[PR #3](https://github.com/zzChar/lab-repair-tracker/pull/3) 和 [D-011 至 D-015 验证记录](d011-d015-verification.md)。[提交 0b20d53](https://github.com/zzChar/lab-repair-tracker/commit/0b20d53) 归档了后续人工判断说明。PR #3 说明其核验由 Codex 执行，人工取舍的具体时间、原建议及组员的决定仍以当事人的原始讨论或确认记录为准。
+D-011 至 D-015 的代码、测试和文档可追溯到 [PR #2](https://github.com/zzChar/lab-repair-tracker/pull/2)（汪凌志，含 D-011 签名 Cookie 实现）、[PR #3](https://github.com/zzChar/lab-repair-tracker/pull/3)（陈欣源，含 D-012 否决史诗 1 复盘强制拦截建议及 6 项边界回归）和 [D-011 至 D-019 验证记录](d011-d015-verification.md)。2026-12-11 陈欣源已对照 Git 历史校准 D-011 至 D-015 实施主体，并在终期代码复核中亲自否决 4 项 AI 建议、落地代码与测试形成 D-016 至 D-019，原始裁决摘录见[2026-12-11 边界复核决策记录](session-evidence/2026-12-11-d016-d019-chen-xinyuan.md)。目前全库可核验的人工否决/实质修正共 6 条（D-004、D-012、D-016、D-017、D-018、D-019）。
 
 ## 首笔 Git 提交前的冲刺状态
 
