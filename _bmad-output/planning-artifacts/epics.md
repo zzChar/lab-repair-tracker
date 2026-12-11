@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 stepsCompleted: ['step-01-validate-prerequisites', 'step-02-design-epics', 'step-03-create-stories', 'step-04-final-validation']
 inputDocuments:
   - 'prds/prd-BMAD-Codex-练习-20261108-2026-11-09/prd.md'

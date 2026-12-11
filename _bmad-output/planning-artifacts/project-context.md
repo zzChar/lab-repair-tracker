@@ -1,7 +1,7 @@
 ---
 title: 实验室报修跟踪 · 项目上下文
-status: draft
-updated: 2026-11-09
+status: approved
+updated: 2026-12-11
 ---
 
 # 实验室报修跟踪 · 项目上下文

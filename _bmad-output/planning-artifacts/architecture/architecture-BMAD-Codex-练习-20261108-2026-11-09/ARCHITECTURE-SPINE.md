@@ -5,9 +5,9 @@ purpose: build-substrate
 altitude: feature
 paradigm: 分层单体
 scope: 单实验室报修第一版
-status: draft
+status: approved
 created: '2026-11-09'
-updated: '2026-11-09'
+updated: '2026-12-11'
 binds: [FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, NFR-1, NFR-2]
 sources: ['../../prds/prd-BMAD-Codex-练习-20261108-2026-11-09/prd.md']
 companions: ['architecture.md']

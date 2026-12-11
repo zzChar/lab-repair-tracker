@@ -1,8 +1,8 @@
 ---
 title: 实验室报修跟踪
-status: draft
+status: approved
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-11
 ---
 
 # 实验室报修跟踪 · 需求文档
@@ -81,6 +81,6 @@ updated: 2026-11-09
 
 第一版验收以两条端到端路径和两项 NFR 检查全部通过为准。
 
-## 7. 待确认项
+## 7. 架构与交付确认状态
 
-- 第一版的交付形态，以及实验室成员身份和负责人权限如何配置，由小组在设计前确认。
+- 第一版的交付形态、实验室成员身份与负责人权限配置已在[架构方案与 ADR](../../architecture/architecture-BMAD-Codex-练习-20261108-2026-11-09/architecture.md)（`ADR-001`、`ADR-004`）和[项目上下文](../../project-context.md)中落定：采用 Django 5.2 服务端渲染分层单体、服务端会话与 `handler` 负责人用户组，并由 `seed_demo_accounts` 初始化演示账号（见仓库 `README.md`）。
