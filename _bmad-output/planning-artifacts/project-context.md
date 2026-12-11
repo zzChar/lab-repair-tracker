@@ -12,10 +12,10 @@ updated: 2026-12-11
 
 | 项目 | 第一版基线 | 当前证据与落实位置 |
 | --- | --- | --- |
-| 语言 | Python 3.12 系列 | 交付机实测 3.12.10，`pyproject.toml` 限定 Python 3.12 系列。 |
-| Web 框架 | Django 5.2 LTS | `pyproject.toml` 与 `uv.lock` 固定为 5.2.19，交付机实测一致。 |
+| 语言 | Python 3.12 系列 | `pyproject.toml` 限定 `>=3.12,<3.13`；初版交付机实测 3.12.10，终期 70 项回归机实测 3.12.14。 |
+| Web 框架 | Django 5.2 LTS | `pyproject.toml` 与 `uv.lock` 固定为 5.2.19，各验证环境实测一致。 |
 | 页面与身份 | Django 5.2 模板、表单、会话和用户组 | 服务端渲染的分层单体。成员与负责人使用独立演示账号，服务端用负责人组判断角色。 |
-| 持久化 | Python 自带 `sqlite3`，单机文件数据库 | 交付机实测 SQLite 3.49.1，写事务采用 `IMMEDIATE`。 |
+| 持久化 | Python 自带 `sqlite3`，单机文件数据库 | 初版交付机实测 SQLite 3.49.1，终期回归机实测 SQLite 3.53.1，写事务采用 `IMMEDIATE`。 |
 
 故事 1.1 已建立应用骨架和依赖锁定，账号初始化、启动及测试命令见[仓库 README](../../README.md)。
 

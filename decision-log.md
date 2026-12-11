@@ -2,6 +2,17 @@
 
 本日志共 **19 条**决策记录（`D-001` 至 `D-019`，满足讲义第 33、36 页 ≥ 15 条要求），其中明确可核验的**人工否决或实质修正共 6 条**（`D-004`、`D-012`、`D-016`、`D-017`、`D-018`、`D-019`，满足 ≥ 5 条硬性下限；`D-005` 为流程取舍，不计入否决数）。
 
+### 人工否决 / 实质修正速查（6 条）
+
+| 编号 | 日期 | 决策人 | 被否决的 AI 建议 | 人工拍板方案与核心依据 |
+| --- | --- | --- | --- | --- |
+| `D-004` | 2026-11-09 | 庄博文 | 仅拆出 3 史诗、7 条故事的示意拆分 | 否决并修正为 3 史诗、12 条故事、31 条可测 AC（讲义门槛 + `FR-1..9` / `NFR-1..2`） |
+| `D-012` | 2026-11-17 / 12-05 | 陈欣源 | 强制拒绝所有缺少 `submission_id` 的旧新建报修 POST | 否决破坏性改动，保留兼容并补齐跨报修人作用域与非法 UUID 回归（`FR-1`、`ADR-005`） |
+| `D-016` | 2026-12-11 | 陈欣源 | 在视图层直接查 `Ticket` 字段手写前置判权 | 否决视图层判权，在统一服务层新增 `ensure_ticket_action_allowed` 前置鉴权（`ADR-001`、`ADR-004`、`NFR-2`） |
+| `D-017` | 2026-12-11 | 陈欣源 | 用全局 Django Middleware 捕获全部 `OperationalError` 统一返回 503 | 否决吞掉所有数据库异常，抽离严格锁守卫 `handle_locked_database` 仅拦截 `SQLITE_BUSY`/`SQLITE_LOCKED`（`ADR-002`、`NFR-1`） |
+| `D-018` | 2026-12-11 | 陈欣源 | 报修 409 冲突时服务端自动替换新 `uuid4()` 允许原地重提 | 否决自动换 UUID（防破坏 `D-012` 防重），保持旧标识并在模板提供显式「重新打开新报修表单」链接（`FR-1`、`D-012`） |
+| `D-019` | 2026-12-11 | 陈欣源 | 400 超限错误页直接将原始 `request.POST['content']` 无上限原样回显 | 否决无上限反射，仅对非空白超限输入按 `NOTE_LIMIT`（4000 字符）安全转义截断回显并明示截断（`D-013`、`D-014`） |
+
 时间线与主体区分严格对齐 Git 历史：
 - `D-001 ~ D-005`（2026-11-09）：前期需求与拆分对话，原始事件索引见[本地过程证据补录](_bmad-output/implementation-artifacts/process-evidence.md)。
 - `D-006 ~ D-010`（2026-11-09 / 2026-11-17）：委托智能体落地的五条 ADR，2026-11-17 由汪凌志通过 PR #2（`78111ea`）完成架构收尾与 16 项回归，见[收尾规格](_bmad-output/implementation-artifacts/spec-6-10-completion.md)。
@@ -133,7 +144,7 @@
 ## D-016 · 2026-12-11 · 【人工否决 #3】否决视图层手写判权，在统一服务层前置对象操作权限校验
 
 - **触发**　2026-12-11 终期代码边界复核（第 1 轮）：发现 `repairs/views.py` 的 `update_ticket` 先执行 `form.is_valid()` 再调用服务层鉴权，导致无关成员或非跟进人发送非法 POST（如空白内容或坏版本号）时返回 `HTTP 400`（并附带 `detail_url` 甚至 `draft_content`），而非 `HTTP 403`。
-- **智能体的建议**　直接在 `repairs/views.py` 中查询 `Ticket` 字段手写 `if ticket.reporter_id != request.user.pk` 做前置拦截，不改动服务层。
+- **智能体的建议**　直接在 `repairs/views.py` 中查询 `Ticket` 字段手写 `if ticket.reporter_id != request.user.pk` 做前置拦截，理由是改动面最小、无需改动服务层。
 - **判断与依据**　**人工否决并指定方案（陈欣源，见[2026-12-11 决策摘录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-d016-d019-chen-xinyuan.md)）**。依据 `ADR-001`（项目规约第 1 条：对象权限与写入规则必须收口在服务/查询层，禁止散落在视图层）及 `ADR-004` / `NFR-2`（每次变更先按身份与归属校验权限），否决视图层手写判权；要求在 `repairs/services.py` 新增统一前置鉴权函数 `ensure_ticket_action_allowed`，无权用户无论表单是否合法一律返回干净 `403`（无草稿、无详情链接），同时保留事务内原有二次校验。
 - **结果**　在 `repairs/services.py` 新增 `ensure_ticket_action_allowed`，在 `repairs/views.py` 的 `update_ticket` 中将其置于 `form.is_valid()` 之前；在 `repairs/test_workflow.py` 新增 `test_unauthorized_invalid_action_post_returns_403_without_draft_or_detail_link`。
 - **事后验证**　4 组越权+非法表单组合均返回 `403`、`Cache-Control: no-store`、无 `detail_url` 且无草稿回显，工单及事件快照不变。
@@ -141,7 +152,7 @@
 ## D-017 · 2026-12-11 · 【人工否决 #4】否决全局捕获所有 OperationalError，将严格 SQLite 锁守卫复用到 4 个受保护读入口
 
 - **触发**　2026-12-11 终期代码边界复核（第 2 轮）：发现 `home`、`handler_home`、`my_tickets`、`ticket_detail` 四个受保护读入口未包裹 SQLite 锁异常守卫，在 `BEGIN EXCLUSIVE` 排他锁下读取登录会话时直接抛 `HTTP 500`（`DEBUG=True` 下暴露堆栈）。
-- **智能体的建议**　新增全局 Django Middleware 捕获全部 `OperationalError` 并统一返回 503。
+- **智能体的建议**　新增全局 Django Middleware 捕获全部 `OperationalError` 并统一返回 503，理由是一处中间件即可覆盖所有入口、代码改动最少。
 - **判断与依据**　**人工否决并指定方案（陈欣源，见[2026-12-11 决策摘录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-d016-d019-chen-xinyuan.md)）**。依据 `ADR-002`（明确区分 SQLite 锁等待超时与其他数据库异常）与 `NFR-1`，否决吞掉所有 `OperationalError` 的全局中间件方案（否则会掩盖缺表、损坏或 SQL 缺陷）；要求抽离严格判断 `SQLITE_BUSY`/`SQLITE_LOCKED` 的共享装饰器 `handle_locked_database` 并显式包裹 4 个受保护读入口，仅把锁超时转为无缓存 503，其余 `OperationalError` 继续抛出。
 - **结果**　新增 `repairs/guards.py` 提供 `handle_locked_database`，在 `repairs/views.py` 与 `accounts/views.py` 的 4 个读入口及 3 个写入口统一复用；在 `repairs/test_file_database.py` 新增 `_verify_locked_read_endpoints`，在 `repairs/tests.py` 新增 `test_non_lock_operational_error_on_read_endpoint_is_not_swallowed`。
 - **事后验证**　4 个读入口在真实 `BEGIN EXCLUSIVE` 下均返回无缓存 503 且无堆栈泄漏；非锁 `OperationalError` 正常向上抛出。
@@ -149,7 +160,7 @@
 ## D-018 · 2026-12-11 · 【人工否决 #5】否决报修 409 冲突自动刷新 UUID，改为显式提供新表单恢复链接
 
 - **触发**　2026-12-11 终期代码边界复核（第 3 轮）：复现同一 `submission_id` 修改内容重提触发 `HTTP 409` 后，`submit.html` 仅保留已占用的旧 UUID 且无新建链接，用户直接点提交会反复 409。
-- **智能体的建议**　在 `submit_repair` 捕获 `TicketWriteConflict` 时自动给表单换一个新的 `uuid4()`，允许用户原地再次点击提交。
+- **智能体的建议**　在 `submit_repair` 捕获 `TicketWriteConflict` 时自动给表单换一个新的 `uuid4()`，理由是用户无需跳页即可原地再次点击提交。
 - **判断与依据**　**人工否决并指定方案（陈欣源，见[2026-12-11 决策摘录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-d016-d019-chen-xinyuan.md)）**。依据 `FR-1` 与 `D-012` 防重边界，否决服务端自动替换 `submission_id`（误点回退/连点时自动换 UUID 会破坏防重机制并制造重复工单）；决定保持 409 表单中的旧 UUID 不变，在模板显式提供 `重新打开新报修表单` GET 链接，由用户主动打开新表单获取新 UUID，同时保留已填文字便于复制。
 - **结果**　更新 `repairs/views.py`（409 分支传入 `fresh_submit_url`）与 `repairs/templates/repairs/submit.html`；新增 `test_submission_conflict_keeps_token_and_offers_fresh_form_link`。
 - **事后验证**　测试确认 409 响应保留原 `submission_id`、再次提交仍被 409 拦截不新增工单，同时页面提供 `重新打开新报修表单` 链接并保留用户输入。
@@ -157,7 +168,7 @@
 ## D-019 · 2026-12-11 · 【人工否决 #6】否决 400 超限错误页无上限原样回显，改为 4000 字符受控截断草稿
 
 - **触发**　2026-12-11 终期代码边界复核（第 4 轮）：发现进度、处理结果或退回原因超过 `NOTE_LIMIT`（4000 字符，如 4001 字符）时，`form.cleaned_data` 不含 `content`，导致 400 错误页彻底丢弃用户已填内容。
-- **智能体的建议**　直接将 `request.POST['content']` 原样无上限回显到 `ticket_action_error.html`。
+- **智能体的建议**　直接将 `request.POST['content']` 原样无上限回显到 `ticket_action_error.html`，理由是实现最直接且能完整保留用户已填文本。
 - **判断与依据**　**人工否决并指定方案（陈欣源，见[2026-12-11 决策摘录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-d016-d019-chen-xinyuan.md)）**。依据 `D-013`（防止超大文本放大服务端与响应负载）与 `D-014`（避免合法操作者因超限丢失草稿），否决无上限原样反射原始 POST；要求在已鉴权用户的 `400 max_length` 场景下，仅将非空白超限输入截断至前 `NOTE_LIMIT`（4000 字符）后经模板自动转义回显，并明确提示“已按 4000 字符上限截断”，空白超限仍不回显。
 - **结果**　更新 `repairs/views.py`（`update_ticket` 受控截断逻辑）与 `repairs/templates/repairs/ticket_action_error.html`；新增 `test_over_limit_note_returns_400_with_bounded_escaped_draft`。
 - **事后验证**　进度/结果/退回三类入口提交含 `<script>` 的 4050 字符输入均返回 `400`、截断为 4000 字符安全转义草稿并显示截断提示与详情入口；4005 个空白字符返回 `400` 且不回显草稿，数据库零写入。

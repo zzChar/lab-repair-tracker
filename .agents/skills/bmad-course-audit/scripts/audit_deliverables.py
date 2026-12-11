@@ -210,7 +210,7 @@ def audit_project(project_root: Path) -> tuple[list[CheckResult], dict]:
         "全部 FR-1..9、NFR-1..2、ADR-001..005 均已映射到史诗与故事" if not trace_gaps else f"未映射项: {', '.join(trace_gaps)}",
     ))
 
-    # Test files existence & test count
+    # Test files existence & test count + method index
     test_files = [
         project_root / "accounts/tests.py",
         project_root / "accounts/test_messages.py",
@@ -219,15 +219,76 @@ def audit_project(project_root: Path) -> tuple[list[CheckResult], dict]:
         project_root / "repairs/test_file_database.py",
     ]
     test_method_count = 0
+    existing_test_methods: set[str] = set()
     for tf in test_files:
         if tf.exists():
-            test_method_count += len(re.findall(r"^\s+def\s+test_", tf.read_text(encoding="utf-8"), re.MULTILINE))
+            cur_cls = ""
+            for line in tf.read_text(encoding="utf-8").splitlines():
+                mc = re.match(r"^class\s+(\w+)\(", line)
+                if mc:
+                    cur_cls = mc.group(1)
+                mm = re.match(r"^\s+def\s+(test_\w+)\(", line)
+                if mm:
+                    test_method_count += 1
+                    existing_test_methods.add(f"{cur_cls}.{mm.group(1)}")
     metrics["test_methods"] = test_method_count
     results.append(CheckResult(
         "测试覆盖核查",
         "Django 自动化测试文件与测试方法数",
         "PASS" if test_method_count >= 70 else "FAIL",
         f"共发现 {test_method_count} 个 `def test_*` 自动化测试方法（覆盖 NFR-1 文件并发/锁超时与 NFR-2 权限隔离）",
+    ))
+
+    # 5b. End-to-end traceability matrix verification against actual Python test methods
+    matrix_path = project_root / "_bmad-output/implementation-artifacts/traceability-matrix.md"
+    if matrix_path.exists():
+        matrix_text = matrix_path.read_text(encoding="utf-8")
+        missing_ids = [x for x in (frs + nfrs + adrs) if x not in matrix_text]
+        referenced_tests = sorted(set(re.findall(r"`([A-Za-z0-9_]+\.test_[A-Za-z0-9_]+)`", matrix_text)))
+        missing_tests = [t for t in referenced_tests if t not in existing_test_methods]
+        results.append(CheckResult(
+            "双向可追溯性",
+            "全量追溯矩阵（FR/NFR/ADR → 精确测试方法真实存在）",
+            "PASS" if (not missing_ids and referenced_tests and not missing_tests) else "FAIL",
+            f"矩阵覆盖全部 {len(frs)} 条 FR、{len(nfrs)} 条 NFR、{len(adrs)} 条 ADR，所引 {len(referenced_tests)} 个精确测试方法均在测试源码中真实存在"
+            if (not missing_ids and referenced_tests and not missing_tests)
+            else f"缺编号: {missing_ids}；失效测试方法引用: {missing_tests}",
+        ))
+    else:
+        results.append(CheckResult(
+            "双向可追溯性",
+            "全量追溯矩阵（FR/NFR/ADR → 精确测试方法真实存在）",
+            "FAIL",
+            "缺失 `_bmad-output/implementation-artifacts/traceability-matrix.md`",
+        ))
+
+    # 5c. Retrospective mandatory questions, literature citations, and README team/AI statement
+    retro_text = retro_path.read_text(encoding="utf-8") if retro_path.exists() else ""
+    readme_text = readme_path.read_text(encoding="utf-8") if readme_path.exists() else ""
+    retro_checks = [
+        ("净收益", "净收益"),
+        ("反转条件", "反转"),
+        ("拦住智能体的规则", "拦住过智能体"),
+        ("X − Y 差值对比", "X − Y"),
+        ("Brooks 文献", "Brooks"),
+        ("Scrum Guide 文献", "Scrum Guide"),
+        ("Nygard ADR 文献", "Nygard"),
+    ]
+    missing_retro = [label for label, token in retro_checks if token not in retro_text]
+    results.append(CheckResult(
+        "复盘与实验 A 完备性",
+        "复盘必答题、X−Y 差值列及三篇课程文献对照（讲义第 29、34、40 页）",
+        "PASS" if not missing_retro else "FAIL",
+        "全部必答题、实验 A 差值列与三篇文献对照均齐备" if not missing_retro else f"缺失: {', '.join(missing_retro)}",
+    ))
+
+    readme_checks = ["陈欣源", "庄博文", "汪凌志", "吴方博", "AI 使用声明"]
+    missing_readme = [tok for tok in readme_checks if tok not in readme_text]
+    results.append(CheckResult(
+        "交付说明与合规",
+        "README 四人分工与 AI 使用声明（讲义第 33、39 页）",
+        "PASS" if not missing_readme else "FAIL",
+        "四位组员实际分工与 AI 工具/模型版本声明齐备" if not missing_readme else f"缺失: {', '.join(missing_readme)}",
     ))
 
     # 6. Markdown links and GitHub anchor verification

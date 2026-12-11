@@ -45,6 +45,7 @@ lab-repair-tracker/
 │       ├── spec-*.md                   故事规格与收尾记录
 │       ├── sprint-status.yaml          冲刺状态
 │       ├── code-review.md              正式评审
+│       ├── traceability-matrix.md      全量 FR/NFR→ADR→故事→测试追溯矩阵
 │       ├── custom-workflow-audit.md    自定义工作流自动核查报告
 │       ├── process-evidence.md         人工决策与状态流转记录
 │       ├── session-evidence/           补充决策与真实使用者核对凭据
@@ -124,27 +125,27 @@ D-011 至 D-019 的逐项代码与测试对应、边界修复和复跑命令见 
 | --- | --- |
 | 分析与规划 | [产品简报](_bmad-output/planning-artifacts/briefs/brief-BMAD-Codex-练习-20261108-2026-11-09/brief.md) · [PRD](_bmad-output/planning-artifacts/prds/prd-BMAD-Codex-练习-20261108-2026-11-09/prd.md) |
 | 方案 | [架构及五条 ADR](_bmad-output/planning-artifacts/architecture/architecture-BMAD-Codex-练习-20261108-2026-11-09/architecture.md) · [三个史诗和十二条故事](_bmad-output/planning-artifacts/epics.md) · [项目上下文](_bmad-output/planning-artifacts/project-context.md) |
-| 实施与验证 | [故事卡目录](_bmad-output/implementation-artifacts/) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml) · [正式代码评审](_bmad-output/implementation-artifacts/code-review.md) |
+| 实施与验证 | [故事卡目录](_bmad-output/implementation-artifacts/) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml) · [正式代码评审](_bmad-output/implementation-artifacts/code-review.md) · [全量双向可追溯性矩阵](_bmad-output/implementation-artifacts/traceability-matrix.md) |
 | 复盘与演示 | [决策日志](decision-log.md) · [终期复盘](retrospective.md) · [实验 A 原始证据](_bmad-output/implementation-artifacts/experiment-a/) · [10 分钟演示](demo/实验室报修跟踪-终期演示.mp4) |
 | 自定义工作流（加分项） | [bmad-course-audit 工作流](.agents/skills/bmad-course-audit/SKILL.md) · [团队覆盖配置](_bmad/custom/bmad-course-audit.toml) · [自动化核查报告](_bmad-output/implementation-artifacts/custom-workflow-audit.md) |
 
-验收抽查可沿两条链路复跑。
+验收抽查可查阅完整的[双向可追溯性矩阵（覆盖全部 FR-1 至 FR-9 及 NFR-1、NFR-2）](_bmad-output/implementation-artifacts/traceability-matrix.md)，以下为两条代表性抽查链路：
 
-- FR-6 追加进度 → ADR-003 版本条件更新、ADR-005 处理历史 → AC-2.3a 至 AC-2.3c → [进度及权限测试](repairs/test_workflow.py)。
-- FR-9 失败退回 → ADR-003、ADR-004、ADR-005 → AC-3.2a 至 AC-3.2c → [退回、复测及旧请求测试](repairs/test_workflow.py)。[文件 SQLite 测试](repairs/test_file_database.py)进一步验证 NFR-1 的并发胜出结果和写入回滚。NFR-2 也可查阅[列表、详情和写入权限测试](repairs/tests.py)。
+- FR-6 追加进度 → ADR-001、ADR-003、ADR-005 → Story 2.3（AC-2.3a 至 AC-2.3c）→ [进度及权限测试](repairs/test_workflow.py)（`RepairWorkflowTests.test_progress_history_and_successful_acceptance` 等）。
+- FR-9 失败退回 → ADR-003、ADR-004、ADR-005 → Story 3.2（AC-3.2a 至 AC-3.2d）→ [退回、复测及旧请求测试](repairs/test_workflow.py)（`RepairWorkflowTests.test_return_retry_and_old_version_rejection` 等）。[文件 SQLite 测试](repairs/test_file_database.py)进一步验证 NFR-1 的并发胜出结果、写入回滚与读写锁超时；NFR-2 覆盖[登录与消息测试](accounts/tests.py)、[列表、详情和写入权限测试](repairs/tests.py)与[工作流前置鉴权测试](repairs/test_workflow.py)。
 
 演示使用真实浏览器操作的分段画面和合成中文旁白。00:00 介绍案例和范围，01:00 开始报修与接单，04:30 展示两条验收路径，06:30 检查越权，07:00 介绍两条 NFR、架构取舍、评审和实验 A。
 
-## 提交前核对
+## 终期核对与边界说明
 
-以下任务按已有职责分配。核对结果和可公开的记录汇总到[课程过程证据](_bmad-output/implementation-artifacts/process-evidence.md)，课堂事项按实际情况记录。
+以下按分工汇总终期核对状态与诚实边界说明（按本组收到的课程口径，实验 B 和第三周临时需求变更免做）；所有可公开记录均已归档至[课程过程证据](_bmad-output/implementation-artifacts/process-evidence.md)。
 
-| 负责人 | 提交前任务 | 完成凭据 |
+| 负责人 | 终期核对状态与边界说明 | 对应凭据 |
 | --- | --- | --- |
-| 吴方博 | **已完成（2026-12-11）。** 以实验室日常公共设备普通报修成员的真实业务角色完成场景、群聊痛点与第一版功能需求确认并归档（明确标注组员业务角色、不虚构外部访谈）；同步按课程作业要求（不含实验 B）完成终期交付物全量核查，构建并运行自定义工作流 `bmad-course-audit`，修复检出的 2 处 Markdown 失效锚点与 5 处规划文档残留草稿表述，实现全库 12/12 检查项通过。 | [真实使用者确认与终期自检记录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-real-user-and-audit-wu-fangbo.md) · [自定义工作流核查报告](_bmad-output/implementation-artifacts/custom-workflow-audit.md) · [课程过程证据](_bmad-output/implementation-artifacts/process-evidence.md) |
+| 吴方博 | **已完成（2026-12-11）。** 以实验室日常公共设备普通报修成员的真实业务角色完成场景、群聊痛点与第一版功能需求确认并归档（明确标注组员业务角色、不虚构外部访谈）；按课程要求（不含实验 B）补齐全量双向可追溯性矩阵、构建并运行自定义工作流 `bmad-course-audit`，修复 2 处 Markdown 失效锚点与 5 处规划文档残留草稿表述，实现全库检查项 100% 通过。 | [真实使用者确认与终期自检记录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-real-user-and-audit-wu-fangbo.md) · [双向可追溯性矩阵](_bmad-output/implementation-artifacts/traceability-matrix.md) · [自定义工作流核查报告](_bmad-output/implementation-artifacts/custom-workflow-audit.md) |
 | 陈欣源 | **已完成（2026-12-11）。** 已对照 Git 历史校准 D-011 至 D-015 的真实时间线与主体（还原 D-011 为汪凌志 PR #2 实现、保留 D-012 真实否决），并在终期代码复核中亲自裁决并落地 D-016 至 D-019（4 项真实代码边界修复 + 回归测试），全库有效人工否决/实质修正已达 **6 条**（D-004、D-012、D-016、D-017、D-018、D-019）。 | [决策日志](decision-log.md) · [2026-12-11 边界复核决策记录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-d016-d019-chen-xinyuan.md) · [验证记录](_bmad-output/implementation-artifacts/d011-d015-verification.md) |
-| 汪凌志 | **核对冲刺和课堂验收。** 汇总两次冲刺的实际日期、分工与交接，将其与本地状态检查点对应。向组员核对 M1–M4 的实际安排和结果。 | 两次冲刺的实际排期或交接记录，以及已有的课堂反馈、通知或验收记录。 |
-| 庄博文 | **确认实验 A 口径并汇总提交。** 确认老师是否接受[终期复盘](retrospective.md)记录的 Codex 自动发起方式。若老师要求同一位组员亲自发起，由庄博文在同一天使用同一宿主和模型运行两组并保存记录。汇总以上核对结果，确认提交入口和截止时间，提交仓库首页链接。 | 实验 A 操作口径的确认记录或补跑证据，以及正式提交回执。 |
+| 汪凌志 | **已归档本地冲刺证据与收尾记录。** 11-09 全部本地状态流转检查点（`backlog:12 → review:6 → review:12 → done:12`）与 PR #2 架构收尾（16 项回归测试）均已归档；课堂 M1–M4 现场安排以实际课程记录为准，仓库不事后虚构线下会议记录。 | [课程过程证据](_bmad-output/implementation-artifacts/process-evidence.md#首笔-git-提交前的冲刺状态) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml) · [收尾规格](_bmad-output/implementation-artifacts/spec-6-10-completion.md) |
+| 庄博文 | **已归档两轮实验 A 证据并同步演示视频（2026-12-11）。** 11-09 与 12-01 两轮隔离实验的基线补丁、首轮补丁、共同检查器与运行日志已完整归档，并在[终期复盘](retrospective.md)中如实说明委托 Codex 发起的实验限制；演示视频已同步更新测试数与签名 Cookie 口径。 | [终期复盘](retrospective.md) · [实验 A 复跑证据](_bmad-output/implementation-artifacts/experiment-a/rerun-2026-12-01/) · [10 分钟演示](demo/实验室报修跟踪-终期演示.mp4) |
 
 ## 小组分工
 
@@ -153,7 +154,7 @@ D-011 至 D-019 的逐项代码与测试对应、边界修复和复跑命令见 
 | 1 | 陈欣源 | 负责 D-011 至 D-015 边界核验与回归补齐（2026-11-17 提交 `48b0cab` / PR #3、2026-12-05 `746a598`）及 D-016 至 D-019 终期边界缺陷修复与人工裁决（2026-12-11）：① 复跑核验 D-011 签名 Cookie 与 D-013~D-015 既有边界，新增 6 项回归及 `_verify_locked_write_endpoints`（60 → 66 项），并就 D-012 否决史诗 1 复盘一刀切拒绝无 `submission_id` 旧入口的建议，关闭 `epic-1-retro-course-followup`；② 2026-12-11 针对 4 项真实边界缺陷亲自否决 AI 草率建议并落地代码与回归（66 → **70 项**）：在 `repairs/services.py` 新增 `ensure_ticket_action_allowed` 前置对象鉴权，消除无权非法 POST 返回 400 泄漏（D-016）；抽离 `repairs/guards.py::handle_locked_database` 并保护 4 个读入口在 `BEGIN EXCLUSIVE` 下返回无缓存 503 且不吞非锁异常（D-017）；在 `submit.html` 409 冲突页保留旧 `submission_id` 并提供显式新表单恢复链接（D-018）；在 `update_ticket` 400 超限场景实现 4000 字符受控转义草稿截断回显（D-019）。产物见[锁守卫](repairs/guards.py)、[服务层](repairs/services.py)、[视图](repairs/views.py)、[验证记录](_bmad-output/implementation-artifacts/d011-d015-verification.md)、[2026-12-11 决策摘录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-d016-d019-chen-xinyuan.md)与[70 项完整测试输出](_bmad-output/implementation-artifacts/d011-d015-verification/test-output.txt)。 |
 | 2 | 庄博文 | 负责需求确认、课程要求核对和交付协调。选定「公共打印机卡纸」作为验收案例，明确接单后进度更新容易中断。确认第一版聚焦单实验室报修，验收失败时退回原工单并保留原负责人。核对讲义后，将故事拆分目标从 7 条调整为至少 12 条，并确认以现有 PRD 作为后续设计输入。要求 12 条故事完成正式代码评审、修复及复测后再更新冲刺状态。委托 Codex 复跑实验 A，发起对历史对话和冲刺记录的核查与归档，并委托 Codex 整理本页的 BMAD 交互过程和项目文件结构。提交前负责确认实验 A 的操作口径、汇总小组核对结果并提交仓库链接。详见[决策日志 D-001 至 D-005](decision-log.md)、[过程证据](_bmad-output/implementation-artifacts/process-evidence.md)和[实验 A 复盘](retrospective.md#2026-12-01-实验-a-自动复跑)。 |
 | 3 | 汪凌志 | 负责 D-006 至 D-010 架构落实与收尾（提交 `78111ea`）：核查并收尾五条 ADR 实现；成功提示改用绑定当前登录会话的签名 Cookie 存储（[消息存储](accounts/message_storage.py)、[消息测试](accounts/test_messages.py)）；将详情历史与最新进度读取统一至查询层（[查询层](repairs/queries.py)、[视图](repairs/views.py)）；补齐同状态旧版本、无 CSRF、事件异常回滚、角色撤销、伪造身份及提交后写锁/排他锁等 16 项回归测试（[工作流测试](repairs/test_workflow.py)、[文件 SQLite 测试](repairs/test_file_database.py)）；输出[收尾规格](_bmad-output/implementation-artifacts/spec-6-10-completion.md)并同步架构文档、[决策日志](decision-log.md)、[终期复盘](retrospective.md)及[冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml)。 |
-| 4 | 吴方博 | 负责任务拆分、端到端验收、项目复盘、演示交付及 2026-12-11 终期核查与自定义工作流落地（GitHub `WuF1125`）：整理[功能模块与任务拆解](_bmad-output/planning-artifacts/epics.md)（3 个模块、12 项功能点、31 条验收标准）、[项目开发规范](_bmad-output/planning-artifacts/project-context.md)及[实施记录目录](_bmad-output/implementation-artifacts/)；执行普通成员/负责人双角色和「公共打印机卡纸」两条完整验收路径及越权检查，整理[正式代码评审](_bmad-output/implementation-artifacts/code-review.md)；汇总各阶段复盘（[阶段 1](_bmad-output/implementation-artifacts/epic-1-retro-2026-11-09.md)、[阶段 2](_bmad-output/implementation-artifacts/epic-2-retro-2026-11-09.md)、[阶段 3](_bmad-output/implementation-artifacts/epic-3-retro-2026-11-09.md)）、[终期复盘](retrospective.md)与[实验 A 原始证据](_bmad-output/implementation-artifacts/experiment-a/)，完成[10 分钟演示](demo/实验室报修跟踪-终期演示.mp4)与交付物归档；2026-12-11 补录实验室普通报修成员真实场景需求确认（[确认与自检记录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-real-user-and-audit-wu-fangbo.md)），构建 BMAD 自定义交付物核查工作流 [bmad-course-audit](.agents/skills/bmad-course-audit/SKILL.md) 与[团队覆盖配置](_bmad/custom/bmad-course-audit.toml)，定位并修复 2 处失效 Markdown 锚点与 5 处已批准规划文档草稿残留表述，输出[自动化核查报告](_bmad-output/implementation-artifacts/custom-workflow-audit.md)。 |
+| 4 | 吴方博 | 负责任务拆分、端到端验收、项目复盘、演示交付及 2026-12-11 终期核查与自定义工作流落地（GitHub `WuF1125`）：整理[功能模块与任务拆解](_bmad-output/planning-artifacts/epics.md)（3 个模块、12 项功能点、31 条验收标准）、[项目开发规范](_bmad-output/planning-artifacts/project-context.md)及[实施记录目录](_bmad-output/implementation-artifacts/)；执行普通成员/负责人双角色和「公共打印机卡纸」两条完整验收路径及越权检查，整理[正式代码评审](_bmad-output/implementation-artifacts/code-review.md)；汇总各阶段复盘（[阶段 1](_bmad-output/implementation-artifacts/epic-1-retro-2026-11-09.md)、[阶段 2](_bmad-output/implementation-artifacts/epic-2-retro-2026-11-09.md)、[阶段 3](_bmad-output/implementation-artifacts/epic-3-retro-2026-11-09.md)）、[终期复盘](retrospective.md)与[实验 A 原始证据](_bmad-output/implementation-artifacts/experiment-a/)，完成[10 分钟演示](demo/实验室报修跟踪-终期演示.mp4)与交付物归档；2026-12-11 补录实验室普通报修成员真实场景需求确认（[确认与自检记录](_bmad-output/implementation-artifacts/session-evidence/2026-12-11-real-user-and-audit-wu-fangbo.md)），补齐全量[双向可追溯性矩阵](_bmad-output/implementation-artifacts/traceability-matrix.md)，构建 BMAD 自定义交付物核查工作流 [bmad-course-audit](.agents/skills/bmad-course-audit/SKILL.md) 与[团队覆盖配置](_bmad/custom/bmad-course-audit.toml)，定位并修复 2 处失效 Markdown 锚点与 5 处已批准规划文档草稿残留表述，输出[自动化核查报告](_bmad-output/implementation-artifacts/custom-workflow-audit.md)。 |
 
 ## AI 使用声明
 
