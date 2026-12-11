@@ -198,6 +198,20 @@ class SubmitRepairTests(TestCase):
             self.assertContains(response, value)
         self.assert_no_writes()
 
+    def test_submission_conflict_keeps_token_and_offers_fresh_form_link(self):
+        self.client.force_login(self.reporter)
+        token = self.client.get(self.url).context['form']['submission_id'].value()
+        self.assertRedirects(self.client.post(self.url, {**self.report, 'submission_id': token}), reverse('home'))
+        conflict_payload = {**self.report, 'description': '不同故障内容', 'submission_id': token}
+        conflict = self.client.post(self.url, conflict_payload)
+        self.assertEqual(conflict.status_code, 409)
+        self.assertEqual(conflict.context['form']['submission_id'].value(), token)
+        self.assertContains(conflict, f'<a href="{self.url}">重新打开新报修表单</a>', html=True, status_code=409)
+        self.assertContains(conflict, '不同故障内容', status_code=409)
+        self.assertEqual(self.client.post(self.url, conflict_payload).status_code, 409)
+        self.assertEqual(Ticket.objects.count(), 1)
+        self.assertEqual(TicketEvent.objects.count(), 1)
+
 
 class MyTicketsTests(TestCase):
     password = 'Local-List-Test-2026!'
@@ -296,6 +310,12 @@ class MyTicketsTests(TestCase):
     def test_anonymous_request_redirects_to_login(self):
         url = reverse('my-tickets')
         self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
+
+    def test_non_lock_operational_error_on_read_endpoint_is_not_swallowed(self):
+        self.client.force_login(self.member_a)
+        with patch('repairs.views.tickets_reported_by', side_effect=OperationalError('no such table: repairs_ticket')):
+            with self.assertRaises(OperationalError):
+                self.client.get(reverse('my-tickets'))
 
 
 class TicketDetailTests(TestCase):

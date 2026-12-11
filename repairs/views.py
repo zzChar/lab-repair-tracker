@@ -1,10 +1,8 @@
-from functools import wraps
 from uuid import uuid4
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db import OperationalError
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -13,11 +11,12 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 from accounts.roles import is_handler
 
 from .forms import TicketNoteForm, TicketSubmissionForm, TicketVersionForm
+from .guards import handle_locked_database
 from .models import NOTE_LIMIT
 from .queries import ticket_history, ticket_list_page, tickets_reported_by, tickets_visible_to
 from .services import (
     TicketWriteConflict, TicketWriteUnavailable, append_progress, claim_ticket,
-    confirm_closed, create_ticket, is_sqlite_lock_error, return_for_repair, submit_result,
+    confirm_closed, create_ticket, ensure_ticket_action_allowed, return_for_repair, submit_result,
 )
 
 
@@ -29,23 +28,15 @@ TICKET_ACTIONS = {
 }
 
 
-def _handle_locked_database(view):
-    @wraps(view)
-    def guarded(request, *args, **kwargs):
-        try:
-            return view(request, *args, **kwargs)
-        except OperationalError as error:
-            if not is_sqlite_lock_error(error):
-                raise
-            # 会话读取也可能被 SQLite 排他锁阻塞，此时尚未进入工单服务。
-            return render(request, 'repairs/ticket_action_error.html', {
-                'message': '暂时无法更新工单，请稍后重试。',
-            }, status=503)
-    return guarded
+_handle_locked_write = handle_locked_database()
+_handle_locked_read = handle_locked_database(
+    heading='页面暂时不可用',
+    message='数据库暂时繁忙，请稍后刷新重试。',
+)
 
 
 @never_cache
-@_handle_locked_database
+@_handle_locked_write
 @login_required
 @require_http_methods(['GET', 'HEAD', 'POST'])
 def submit_repair(request):
@@ -60,13 +51,17 @@ def submit_repair(request):
             return render(request, 'repairs/submit.html', {'form': form}, status=503)
         except TicketWriteConflict:
             form.add_error(None, '这份表单已提交。请重新打开报修表单，再填写另一张工单。')
-            return render(request, 'repairs/submit.html', {'form': form}, status=409)
+            return render(request, 'repairs/submit.html', {
+                'form': form,
+                'fresh_submit_url': reverse('submit-repair'),
+            }, status=409)
         messages.success(request, f'报修已提交。工单 #{ticket.pk}，状态：{ticket.get_status_display()}。')
         return redirect('home')
     return render(request, 'repairs/submit.html', {'form': form})
 
 
 @never_cache
+@_handle_locked_read
 @login_required
 @require_safe
 def my_tickets(request):
@@ -75,6 +70,7 @@ def my_tickets(request):
 
 
 @never_cache
+@_handle_locked_read
 @login_required
 @require_safe
 def ticket_detail(request, ticket_id):
@@ -91,7 +87,7 @@ def ticket_detail(request, ticket_id):
 
 
 @never_cache
-@_handle_locked_database
+@_handle_locked_write
 @login_required
 @require_POST
 def claim_repair(request, ticket_id):
@@ -117,15 +113,30 @@ def claim_repair(request, ticket_id):
 
 
 @never_cache
-@_handle_locked_database
+@_handle_locked_write
 @login_required
 @require_POST
 def update_ticket(request, ticket_id, operation):
     form_class, write, success_message = TICKET_ACTIONS[operation]
+    try:
+        ensure_ticket_action_allowed(ticket_id=ticket_id, actor=request.user, operation=operation)
+    except PermissionDenied:
+        return render(request, 'repairs/ticket_action_error.html', {
+            'message': '你无权执行这项工单操作。',
+        }, status=403)
     form = form_class(request.POST)
     valid = form.is_valid()
+    draft_content = form.cleaned_data.get('content')
+    draft_truncated = False
+    if not valid and draft_content is None and 'content' in form.fields:
+        raw_content = request.POST.get('content', '')
+        if raw_content.strip() and len(raw_content) > NOTE_LIMIT:
+            draft_content = raw_content[:NOTE_LIMIT]
+            draft_truncated = True
     recovery = {
-        'draft_content': form.cleaned_data.get('content'),
+        'draft_content': draft_content,
+        'draft_truncated': draft_truncated,
+        'note_limit': NOTE_LIMIT,
         'detail_url': reverse('ticket-detail', args=[ticket_id]),
     }
     if not valid:

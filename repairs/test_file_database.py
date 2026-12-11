@@ -72,6 +72,7 @@ def verify_file_database():
         _verify_post_commit_close_feedback(waiting_ticket(), reporter)
         _verify_concurrent_submission_retry(reporter)
         _verify_locked_write_endpoints(reporter, handler)
+        _verify_locked_read_endpoints(reporter, handler)
         for winner in ('close', 'return'):
             _verify_concurrent_requests(waiting_ticket(), reporter, handler, winner)
         _verify_failed_writes(waiting_ticket(), reporter)
@@ -142,6 +143,32 @@ def _verify_locked_write_endpoints(reporter, handler):
                 finally:
                     locker.rollback()
                 assert snapshot() == before, (action, lock)
+
+
+def _verify_locked_read_endpoints(reporter, handler):
+    ticket = services.create_ticket(
+        reporter=reporter, device_name='读锁打印机', location='公共区', description='卡纸',
+    )
+    endpoints = (
+        (reporter, reverse('home')),
+        (handler, reverse('handler-home')),
+        (reporter, reverse('my-tickets')),
+        (reporter, reverse('ticket-detail', args=[ticket.pk])),
+    )
+    with closing(sqlite3.connect(settings.DATABASES['default']['NAME'])) as locker:
+        for actor, url in endpoints:
+            client = Client(raise_request_exception=False, HTTP_HOST='localhost')
+            client.force_login(actor)
+            locker.execute('BEGIN EXCLUSIVE')
+            try:
+                response = client.get(url)
+                assert response.status_code == 503, (url, response.status_code)
+                assert 'no-store' in response.headers['Cache-Control']
+                body = response.content.decode()
+                assert '页面暂时不可用' in body, (url, body)
+                assert 'Traceback' not in body
+            finally:
+                locker.rollback()
 
 
 def _verify_post_commit_feedback(reporter):

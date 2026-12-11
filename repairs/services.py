@@ -74,6 +74,19 @@ def claim_ticket(*, ticket_id, handler, expected_version):
         )
 
 
+def ensure_ticket_action_allowed(*, ticket_id, actor, operation):
+    """在表单校验前由统一服务层前置判定工单对象操作权限（ADR-001 / ADR-004 / NFR-2）。"""
+    if operation in ('progress', 'submit-result'):
+        if not is_handler(actor) or not tickets_assigned_to(actor).filter(pk=ticket_id).exists():
+            raise PermissionDenied
+        return
+    if operation in ('close', 'return'):
+        if not tickets_reported_by(actor).filter(pk=ticket_id).exists():
+            raise PermissionDenied
+        return
+    raise PermissionDenied
+
+
 def append_progress(*, ticket_id, actor, expected_version, content):
     _update_handling(
         ticket_id=ticket_id, actor=actor, expected_version=expected_version,

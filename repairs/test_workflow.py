@@ -276,3 +276,46 @@ class RepairWorkflowTests(TestCase):
                 )
                 self.assertEqual(response.status_code, 403)
                 self.assertEqual(self.snapshot(), before)
+
+    def test_unauthorized_invalid_action_post_returns_403_without_draft_or_detail_link(self):
+        before = self.snapshot()
+        cases = (
+            (self.other_client, 'progress', {'version': 'bad', 'content': '越权草稿'}),
+            (self.other_client, 'submit-result', {'version': self.ticket.version, 'content': '   '}),
+            (self.handler_client, 'return', {'version': 'bad', 'content': '跟进人伪造退回草稿'}),
+            (self.other_client, 'close', {'version': 'bad'}),
+        )
+        for browser, action, payload in cases:
+            with self.subTest(action=action, payload=payload):
+                response = browser.post(reverse(f'repair-{action}', args=[self.ticket.pk]), payload)
+                self.assertEqual(response.status_code, 403)
+                self.assertIn('no-store', response.headers['Cache-Control'])
+                self.assertNotContains(response, f'href="{self.detail}"', status_code=403)
+                self.assertNotContains(response, 'action-draft', status_code=403)
+                if payload.get('content', '').strip():
+                    self.assertNotContains(response, payload['content'], status_code=403)
+                self.assertEqual(self.snapshot(), before)
+
+    def test_over_limit_note_returns_400_with_bounded_escaped_draft(self):
+        prefix = '</textarea><script>alert("超限")</script>'
+        over_limit = prefix + '字' * (4050 - len(prefix))
+        for action in ('progress', 'submit-result', 'return'):
+            with self.subTest(action=action):
+                if action == 'return':
+                    self.save(self.handler_client, 'submit-result', content='请试打')
+                browser = self.reporter_client if action == 'return' else self.handler_client
+                before = self.snapshot()
+                response = self.post(browser, action, content=over_limit)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.context['form'].errors.as_data()['content'][0].code, 'max_length')
+                self.assertTrue(response.context['draft_truncated'])
+                self.assertEqual(len(response.context['draft_content']), 4000)
+                self.assertEqual(response.context['draft_content'], over_limit[:4000])
+                self.assertContains(response, '&lt;/textarea&gt;&lt;script&gt;', status_code=400)
+                self.assertNotContains(response, '<script>', status_code=400)
+                self.assertContains(response, '已按 4000 字符上限截断', status_code=400)
+                self.assertContains(response, f'href="{self.detail}"', status_code=400)
+                blank_over = self.post(browser, action, content=' ' * 4005)
+                self.assertEqual(blank_over.status_code, 400)
+                self.assertIsNone(blank_over.context['draft_content'])
+                self.assertEqual(self.snapshot(), before)

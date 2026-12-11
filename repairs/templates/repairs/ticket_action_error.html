@@ -1,7 +1,7 @@
 {% extends "accounts/base.html" %}
-{% block title %}工单操作未完成 · 实验室报修跟踪{% endblock %}
+{% block title %}{{ heading|default:"工单操作未完成" }} · 实验室报修跟踪{% endblock %}
 {% block content %}
-  <h1>工单操作未完成</h1>
+  <h1>{{ heading|default:"工单操作未完成" }}</h1>
   {% if form %}
     <ul role="alert">
       {% if form.version.errors %}<li>工单版本无效，请重新打开工单详情。</li>{% endif %}
@@ -11,7 +11,7 @@
     <p role="alert">{{ message }}</p>
   {% endif %}
   {% if draft_content %}
-    <p><label for="action-draft">已填写的内容（可复制）</label>
+    <p><label for="action-draft">{% if draft_truncated %}已填写的内容（已按 {{ note_limit }} 字符上限截断，可复制修改）{% else %}已填写的内容（可复制）{% endif %}</label>
       <textarea id="action-draft" rows="4" readonly>{{ draft_content }}</textarea></p>
   {% endif %}
   {% if detail_url %}<p><a href="{{ detail_url }}">重新打开工单详情</a></p>{% endif %}

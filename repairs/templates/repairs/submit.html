@@ -7,5 +7,8 @@
     {{ form.as_p }}
     <button type="submit">提交报修</button>
   </form>
+  {% if fresh_submit_url %}
+    <p><a href="{{ fresh_submit_url }}">重新打开新报修表单</a></p>
+  {% endif %}
   <p><a href="{% url 'home' %}">返回首页</a></p>
 {% endblock %}
