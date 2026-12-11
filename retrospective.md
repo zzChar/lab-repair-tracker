@@ -8,7 +8,7 @@
 - 已交付 3 个史诗、12 条故事及 31 条验收标准。冲刺文件中的 12 条故事均为 `done`。 [史诗与故事](_bmad-output/planning-artifacts/epics.md) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml)
 - Django 系统检查和迁移一致性检查通过。全部 44 项自动化测试通过。NFR-1 用文件 SQLite 和独立连接验证同轮验收只能有一个结果，覆盖关闭胜出和退回胜出、事件失败回滚及锁超时。NFR-2 验证列表、详情和写入的角色及对象权限。 [正式代码评审](_bmad-output/implementation-artifacts/code-review.md)
 - 用隔离数据库的真实浏览器分别走完试打成功关闭、试打失败退回原单后复测关闭。第三个普通成员直接请求他人工单返回 404，页面未泄露工单内容。 [10 分钟演示](demo/实验室报修跟踪-终期演示.mp4)
-- 三个史诗的 `bmad-retrospective` 结论为 `accepted-with-open-items`。首笔 Git 提交 `ba663c2` 收录当时已通过正式评审的快照。复盘使用该快照及现有故事卡和测试，早期的逐故事提交与完整会话日志不足以重建开发过程。 [史诗 1](_bmad-output/implementation-artifacts/epic-1-retro-2026-11-09.md) · [史诗 2](_bmad-output/implementation-artifacts/epic-2-retro-2026-11-09.md) · [史诗 3](_bmad-output/implementation-artifacts/epic-3-retro-2026-11-09.md)
+- 三个史诗的 `bmad-retrospective` 结论为 `accepted-with-open-items`。首笔 Git 提交 `ba663c2` 收录当时已通过正式评审的快照。已从本地会话找回初始 backlog、部分故事实施、6 条待评审、12 条待评审和最终完成的状态检查点，详见[本地过程证据补录](_bmad-output/implementation-artifacts/process-evidence.md)。两个课程冲刺的排期、组员交接与现场验收仍待补证。 [史诗 1](_bmad-output/implementation-artifacts/epic-1-retro-2026-11-09.md) · [史诗 2](_bmad-output/implementation-artifacts/epic-2-retro-2026-11-09.md) · [史诗 3](_bmad-output/implementation-artifacts/epic-3-retro-2026-11-09.md)
 
 ## 实验 A · 规划深度对照
 
@@ -67,4 +67,4 @@ X 用时约 421 秒，Y 用时约 154 秒。该时钟差包含快照读取故障
 - **权限与一致性回归的边界。** 正式版跟进测试对旧版本同状态、缺失 CSRF 令牌和事件写入异常三种组合覆盖不足。实验 A 的共同检查器已经体现如何验证，后续可把对应断言加入正式版。来源 [正式版测试](repairs/test_workflow.py) · [共同检查器](_bmad-output/implementation-artifacts/experiment-a/checks.py)。
 
 上述两项已在 2026-11-17 修复并纳入正式回归；Cookie 消息有容量边界，较早或单条超限提示可被丢弃，完整处理记录仍以工单事件为准。以下课程人工补证事项仍保留。
-- **交付前核查状态**：[README](README.md) 已完整填写全部 4 位组员（陈欣源、庄博文、汪凌志、吴方博）的实际分工与 AI 使用声明。[决策日志](decision-log.md)共 15 条，其中 5 条为人工否决或实质修正（D-004、D-005、D-011、D-012、D-015）。课堂 M1/M2 通过、各人 Git 贡献及课程提交由小组按实际情况确认。 [README](README.md) · [决策日志](decision-log.md)
+- **交付前核查状态**：[README](README.md) 已完整填写全部 4 位组员（陈欣源、庄博文、汪凌志、吴方博）的实际分工与 AI 使用声明。[决策日志](decision-log.md)共 15 条。D-004 的故事数量修正和 D-005 的流程取舍已对照原始会话。D-011 至 D-015 有代码、测试和后续说明，人工取舍的原始材料待当事人补充。详见[本地过程证据补录](_bmad-output/implementation-artifacts/process-evidence.md)。课堂 M1/M2 通过、各人 Git 贡献及课程提交由小组按实际情况确认。 [README](README.md) · [决策日志](decision-log.md)
