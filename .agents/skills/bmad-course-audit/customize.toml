@@ -1,0 +1,19 @@
+# Base workflow customization surface for bmad-course-audit.
+# Team overrides live in _bmad/custom/bmad-course-audit.toml.
+
+[workflow]
+activation_steps_prepend = []
+activation_steps_append = []
+persistent_facts = [
+  "Audit strictly against approved BMAD artifacts and automated tests without fabricating process records.",
+]
+report_output = "_bmad-output/implementation-artifacts/custom-workflow-audit.md"
+experiment_b_waived = false
+min_epics = 3
+min_stories = 12
+min_nfrs = 2
+min_adrs = 5
+min_context_rules = 8
+min_decisions = 15
+min_human_vetoes = 5
+strict_draft_check = true

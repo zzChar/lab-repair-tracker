@@ -1,0 +1,10 @@
+# Team customization override for bmad-course-audit (committed).
+# Verified via _bmad/scripts/resolve_customization.py.
+
+[workflow]
+experiment_b_waived = true
+strict_draft_check = true
+persistent_facts = [
+  "按本组收到的作业口径，实验 B 和第三周临时需求变更免做。",
+  "所有已批准的规划文档与复盘文档不得残留失效 Markdown 锚点或过时草稿表述。",
+]
