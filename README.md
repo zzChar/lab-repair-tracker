@@ -2,6 +2,8 @@
 
 单实验室公共设备报修项目。成员提交报修，负责人接单、记录进度并提交验收，报修人试打后确认关闭或退回。
 
+[下载 Word 版 README](README.docx)，查看庄博文与 BMAD 智能体的交互过程和最终项目文件结构。
+
 ## 与 BMAD 智能体的交互过程
 
 以下从组员庄博文的操作角度记录关键输入、人工判断和产出。
@@ -19,6 +21,7 @@
 
 ```text
 lab-repair-tracker/
+├── README.docx                        课程要求的交互过程与项目文件结构说明
 ├── README.md                          项目说明、运行步骤与课程交付索引
 ├── manage.py                          Django 管理入口
 ├── pyproject.toml / uv.lock            依赖声明与版本锁定

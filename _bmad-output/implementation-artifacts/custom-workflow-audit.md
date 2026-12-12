@@ -1,6 +1,6 @@
 # 自定义工作流核查报告 · `bmad-course-audit`
 
-- **执行时间**：2026-12-11 23:41:56 UTC+8
+- **执行时间**：2026-12-12 10:46:45 UTC+8
 - **工作流定义**：[SKILL.md](../../.agents/skills/bmad-course-audit/SKILL.md)
 - **团队覆盖配置**：[_bmad/custom/bmad-course-audit.toml](../../_bmad/custom/bmad-course-audit.toml)
 - **综合结论**：**PASS**（通过 15 / 15，失败 0，告警 0）
@@ -9,7 +9,7 @@
 
 | 维度 | 检查项 | 状态 | 核查结果 |
 | --- | --- | --- | --- |
-| 交付物齐备性 | 10 类核心必交产物（不含免做的实验 B） | **PASS** | 全部存在 |
+| 交付物齐备性 | 10 类核心必交产物（含 Word 版 README，免做实验 B） | **PASS** | 全部存在 |
 | 门槛核查 | PRD 功能需求与非功能需求 | **PASS** | FR 共 9 条（FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9），NFR 共 2 条（NFR-1, NFR-2） |
 | 门槛核查 | 架构 ADR 数量与备选否决说明 | **PASS** | ADR 共 5 条（ADR-001, ADR-002, ADR-003, ADR-004, ADR-005），已含暂缓/否决备选方案列 |
 | 门槛核查 | 史诗、故事与可测验收标准数量 | **PASS** | 3 个史诗、12 条故事、31 条 AC |

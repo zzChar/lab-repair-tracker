@@ -43,8 +43,8 @@ def slugify_github(heading: str) -> str:
     s = re.sub(r"`", "", s)
     s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
     s = re.sub(r"[^\w\s\-\u4e00-\u9fff]", "", s)
-    s = re.sub(r"\s+", "-", s)
-    return s
+    # GitHub preserves both spaces around removed punctuation, e.g. "A · B" -> "a--b".
+    return s.replace(" ", "-")
 
 
 def collect_markdown_files(project_root: Path) -> list[Path]:
@@ -93,12 +93,13 @@ def audit_project(project_root: Path) -> tuple[list[CheckResult], dict]:
         ("人机决策日志", decision_path),
         ("终期复盘", retro_path),
         ("项目 README", readme_path),
+        ("Word 版 README", project_root / "README.docx"),
         ("10 分钟演示视频", demo_path),
     ]
     missing = [name for name, p in required_files if p is None or not p.exists()]
     results.append(CheckResult(
         "交付物齐备性",
-        "10 类核心必交产物（不含免做的实验 B）",
+        "10 类核心必交产物（含 Word 版 README，免做实验 B）",
         "PASS" if not missing else "FAIL",
         "全部存在" if not missing else f"缺失: {', '.join(missing)}",
     ))
